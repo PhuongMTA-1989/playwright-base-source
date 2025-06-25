@@ -2,13 +2,19 @@
   "name": "playwright-automation-ts-v2",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "cucumber": "cucumber-js --config config/cucumber.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "devDependencies": {
     "@playwright/test": "^1.53.1",
-    "@types/node": "^24.0.3"
+    "@types/node": "^24.0.3",
+    "prettier": "3.6.1"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^11.3.0"
   }
 }

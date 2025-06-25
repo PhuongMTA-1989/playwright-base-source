@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/loginPage';
-import loginData from '../data/auth/loginData.json';
+import { expect, test } from '@playwright/test';
+import loginData from '../../data/auth/loginData.json';
+import { LoginPage } from '../../pages/LoginPage';
 
 test.describe('Login Tests - Data Driven', () => {
   for (const data of loginData) {

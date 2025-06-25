@@ -1,0 +1,11 @@
+build/
+public
+node_modules/
+package-lock.json
+yarn.lock
+.yarn/
+!*.ts
+!*.tsx
+!*.md
+!*.xml
+pnpm-lock.yaml
