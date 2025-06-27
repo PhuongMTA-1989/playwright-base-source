@@ -1,7 +1,7 @@
-module.exports ={
+module.exports = {
     default: {
         paths: [
-            "src/tests/features"
+            "tests/features"
         ], 
         dryRun: false,
         format: [
@@ -15,10 +15,13 @@ module.exports ={
             snippetInterface: "async-await"
         },
         require: [
-            "src/tests/step-definitions/*.ts"
+            "tests/step-definitions/*.ts"
         ],
         requireModule: [
             "ts-node/register"
-        ]
+        ],
+        worldParameters: {
+            timeout: 60000 // 60 second timeout for each step
+        }
     }
 }

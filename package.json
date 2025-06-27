@@ -11,8 +11,9 @@
   "description": "",
   "devDependencies": {
     "@playwright/test": "^1.53.1",
-    "@types/node": "^24.0.3",
-    "prettier": "3.6.1"
+    "@types/node": "^24.0.4",
+    "prettier": "3.6.1",
+    "ts-node": "^10.9.2"
   },
   "dependencies": {
     "@cucumber/cucumber": "^11.3.0"

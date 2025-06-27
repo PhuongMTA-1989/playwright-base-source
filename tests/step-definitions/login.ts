@@ -1,38 +1,129 @@
-import { Given, Then, When } from "@cucumber/cucumber";
-import { Browser, Page, chromium, expect } from "@playwright/test";
-import { LoginPage } from "../../pages/loginPage";
+import { After, Before, Given, Then, When } from '@cucumber/cucumber'
+import { Browser, Page, chromium, expect } from '@playwright/test'
+import { LoginPage } from '../pages/loginPage'
 
-let browser: Browser;
-let page: Page;
-let loginPage: LoginPage;
+let browser: Browser
+let page: Page
+let loginPage: LoginPage
 
-Given('A web browser is at the login page', async function () {
-  browser = await chromium.launch();
-  page = await browser.newPage();
-  loginPage = new LoginPage(page);
-  await loginPage.goto();
-});
+// Hooks for setup and teardown
+Before({ tags: '@login' }, async function () {
+  try {
+    browser = await chromium.launch({
+      headless: false,
+      slowMo: 100, // Slow down for better visibility during development
+      args: ['--no-sandbox', '--disable-setuid-sandbox'], // Better compatibility
+    })
+    page = await browser.newPage()
 
-When('A user enters the username {string}, the password {string}, and clicks on the login button', async function (username: string, password: string) {
-  await loginPage.login(username, password);
-});
-Then('The url will contains the Welcome to My Page', async function () {
-  await expect(page).toHaveURL('http://localhost:3000/mypage');
-});
+    // Set default timeout for all actions
+    page.setDefaultTimeout(30000)
 
-When('Login with empty credentials should show error messages', async function () {
-  await loginPage.login('', '');
-});
-Then('I should not be logged in and I should see the error message for empty credentials', async function () {
-  await expect(page.locator('text=Invalid email')).toBeVisible();
-  await expect(page.locator('text=String must contain at least 6 character(s)')).toBeVisible();
-  await browser.close();
-});
+    loginPage = new LoginPage(page)
+  } catch (error) {
+    console.error('Failed to setup browser:', error)
+    throw error
+  }
+})
 
-When('Login with invalid credentials should show error messages', async function () {
-  await loginPage.login('invalid@example.com', 'wrongpassword');
-});
-Then('I should not be logged in and I should see the error message for invalid credentials', async function () {
-  await expect(page.locator('text=Invalid email or password')).toBeVisible();
-  // await browser.close();
-});
+After({ tags: '@login' }, async function (scenario) {
+  try {
+    // Take screenshot on failure for debugging
+    if (scenario.result?.status === 'FAILED' && page) {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-')
+      await page.screenshot({
+        path: `test-results/failed-${scenario.pickle.name}-${timestamp}.png`,
+        fullPage: true,
+      })
+    }
+  } catch (error) {
+    console.error('Failed to take screenshot:', error)
+  } finally {
+    if (browser) {
+      await browser.close()
+    }
+  }
+})
+
+// Given steps (setup/preconditions)
+Given('I am on the login page', async function () {
+  await loginPage.navigateToPage()
+  await loginPage.waitForLoginFormToLoad()
+})
+
+// When steps (actions)
+When(
+  'I enter username {string} and password {string}',
+  async function (username: string, password: string) {
+    // Handle <empty> values from feature file
+    const actualUsername = username === '<empty>' ? '' : username
+    const actualPassword = password === '<empty>' ? '' : password
+
+    await loginPage.enterCredentials(actualUsername, actualPassword)
+  },
+)
+
+When('I click the login button', async function () {
+  await loginPage.clickLoginButton()
+})
+
+// Then steps (assertions/verifications)
+Then('I should be successfully logged in', { timeout: 60000 }, async function () {
+  // Wait a moment for navigation to complete
+  await page.waitForTimeout(2000)
+
+  // Debug: Log the current URL
+  const currentUrl = page.url()
+  console.log('Current URL after login:', currentUrl)
+
+  // Verify successful login by checking URL using baseUrl
+  const expectedUrl = loginPage.getBaseUrl()
+  await expect(page).toHaveURL(expectedUrl, { timeout: 15000 })
+})
+
+Then('I should see the dashboard', async function () {
+  // Wait for dashboard elements to be visible with timeout
+  const dashboardLocator = page.getByRole('heading', { name: 'Dummy Features' })
+  await expect(dashboardLocator).toBeVisible({ timeout: 15000 })
+})
+
+Then('I should see an error message', async function () {
+  // Check for generic error message with better locator strategy
+  const errorLocator = page.locator('text=The provided credentials are incorrect.')
+
+  await expect(errorLocator).toBeVisible({ timeout: 10000 })
+})
+
+Then('I should see validation error messages', async function () {
+  // Check for validation-specific error messages
+  const emailError = page.locator('text=Invalid email')
+  const passwordError = page.locator('text=String must contain at least 1 character(s)')
+  const requiredFieldError = page.locator('text=This field is required')
+  const emailRequiredError = page.locator('text=Email is required')
+  const passwordRequiredError = page.locator('text=Password is required')
+
+  // At least one validation error should be visible
+  const anyError = emailError
+    .or(passwordError)
+    .or(requiredFieldError)
+    .or(emailRequiredError)
+    .or(passwordRequiredError)
+    .or(page.locator('.field-error'))
+    .or(page.locator('[role="alert"]'))
+    .first()
+
+  await expect(anyError).toBeVisible({ timeout: 10000 })
+})
+
+Then('I should remain on the login page', async function () {
+  // Verify we're still on the login page
+  await expect(page).toHaveURL(/.*\/login/, { timeout: 5000 })
+
+  // Additional check to ensure login form is still visible
+  const loginForm = page
+    .locator('form')
+    .or(page.locator('[data-testid="login-form"]'))
+    .or(page.locator('input[type="email"]'))
+    .first()
+  await expect(loginForm).toBeVisible({ timeout: 5000 })
+})

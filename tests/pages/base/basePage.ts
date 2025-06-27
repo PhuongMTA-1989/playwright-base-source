@@ -6,7 +6,7 @@ export abstract class BasePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.baseUrl = process.env.BASE_URL || "https://dummy-demo-njndex.web.app/";
+    this.baseUrl = process.env.BASE_URL || "https://dummy-demo-njndex.web.app";
   }
 
   getBaseUrl(): string {
