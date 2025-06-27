@@ -12,20 +12,7 @@ on:
         required: false
         default: ''
       environment:
-        de            const comment = `🚀 **Test Reports Deployed to S3**
-            
-            📊 **Live Reports:**
-            - [📋 Branch Dashboard](${process.env.REPORT_URL})
-            - [🥒 Cucumber Report](${process.env.CUCUMBER_URL})
-            - [🎭 Playwright Report](${process.env.PLAYWRIGHT_URL})
-            
-            **Details:**
-            - Commit: \`${commit}\`
-            - Branch: \`main\`
-            - Timestamp: \`${process.env.TIMESTAMP}\`
-            - S3 Bucket: \`${{ vars.S3_BUCKET_NAME }}\`
-            
-            💡 **Note**: Reports are automatically updated on every push to main/develop branches.`;: 'Environment to test against'
+        description: 'Environment to test against'
         required: false
         default: 'staging'
         type: choice
@@ -180,21 +167,21 @@ jobs:
         run: |
           # Create a structured directory for S3
           mkdir -p s3-reports
-          
+
           # Copy reports with timestamp and branch info
           TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
           BRANCH_NAME=${GITHUB_REF#refs/heads/}
           COMMIT_SHA=${GITHUB_SHA:0:7}
-          
+
           # Create directory structure: branch/timestamp-commit/
           REPORT_DIR="s3-reports/${BRANCH_NAME}/${TIMESTAMP}-${COMMIT_SHA}"
           mkdir -p "$REPORT_DIR"
-          
+
           # Copy all test results
           if [ -d "test-results" ]; then
             cp -r test-results/* "$REPORT_DIR/" 2>/dev/null || echo "No test-results to copy"
           fi
-          
+
           # Create index.html for easy navigation
           cat > "s3-reports/${BRANCH_NAME}/index.html" << EOF
           <!DOCTYPE html>
@@ -224,7 +211,7 @@ jobs:
           </body>
           </html>
           EOF
-          
+
           # Create root index.html
           cat > "s3-reports/index.html" << EOF
           <!DOCTYPE html>
@@ -254,7 +241,7 @@ jobs:
           </body>
           </html>
           EOF
-          
+
           echo "REPORT_PATH=${REPORT_DIR}" >> $GITHUB_ENV
           echo "BRANCH_NAME=${BRANCH_NAME}" >> $GITHUB_ENV
           echo "TIMESTAMP=${TIMESTAMP}" >> $GITHUB_ENV
@@ -276,7 +263,7 @@ jobs:
             --content-type "text/html" \
             --exclude "*" \
             --include "*.html"
-          
+
           # Upload other files (CSS, JS, images, etc.)
           aws s3 sync s3-reports/ s3://${{ vars.S3_BUCKET_NAME }}/test-reports/ \
             --cache-control "max-age=86400" \
@@ -286,7 +273,7 @@ jobs:
         run: |
           BUCKET_NAME="${{ vars.S3_BUCKET_NAME }}"
           AWS_REGION="${{ vars.AWS_REGION || 'us-east-1' }}"
-          
+
           if [ "${{ vars.S3_PUBLIC_ACCESS }}" = "true" ]; then
             # Public S3 URL
             REPORT_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${BRANCH_NAME}/index.html"
@@ -299,7 +286,7 @@ jobs:
             CUCUMBER_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/reports/cucumber-report.html"
             PLAYWRIGHT_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/playwright-report/index.html"
           fi
-          
+
           echo "REPORT_URL=${REPORT_URL}" >> $GITHUB_ENV
           echo "CUCUMBER_URL=${CUCUMBER_URL}" >> $GITHUB_ENV
           echo "PLAYWRIGHT_URL=${PLAYWRIGHT_URL}" >> $GITHUB_ENV
