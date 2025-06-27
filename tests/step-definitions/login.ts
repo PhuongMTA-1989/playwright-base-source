@@ -72,10 +72,6 @@ Then('I should be successfully logged in', { timeout: 60000 }, async function ()
   // Wait a moment for navigation to complete
   await page.waitForTimeout(2000)
 
-  // Debug: Log the current URL
-  const currentUrl = page.url()
-  console.log('Current URL after login:', currentUrl)
-
   // Verify successful login by checking URL using baseUrl
   const expectedUrl = loginPage.getBaseUrl()
   await expect(page).toHaveURL(expectedUrl, { timeout: 15000 })

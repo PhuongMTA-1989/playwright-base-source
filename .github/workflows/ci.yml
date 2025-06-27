@@ -1,0 +1,214 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      test_tags:
+        description: 'Test tags to run (e.g., @smoke, @positive)'
+        required: false
+        default: ''
+      environment:
+        description: 'Environment to test against'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  test:
+    name: Run Playwright + Cucumber Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+      fail-fast: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint code
+        run: |
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No lint script found, skipping..."
+          fi
+        continue-on-error: true
+
+      - name: Type check
+        run: |
+          if [ -f "tsconfig.json" ]; then
+            npx tsc --noEmit
+          else
+            echo "No tsconfig.json found, skipping type check..."
+          fi
+        continue-on-error: true
+
+      - name: Run tests with tags (manual trigger)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_tags != ''
+        run: npm run cucumber:headless -- --tags "${{ github.event.inputs.test_tags }}"
+        env:
+          HEADLESS: true
+          BASE_URL: ${{ github.event.inputs.environment == 'production' && 'https://dummy-demo-njndex.web.app/' || 'https://dummy-demo-njndex.web.app/' }}
+
+      - name: Run smoke tests (PR)
+        if: github.event_name == 'pull_request'
+        run: npm run cucumber:headless -- --tags "@smoke"
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Run all tests (push to main/develop)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        run: npm run test
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Run all tests (default)
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request' && !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'))
+        run: npm run test
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-node-${{ matrix.node-version }}
+          path: |
+            test-results/
+            reports/
+            playwright-report/
+          retention-days: 7
+
+      - name: Upload screenshots on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots-node-${{ matrix.node-version }}
+          path: test-results/failed-*.png
+          retention-days: 7
+
+      - name: Generate test report comment (PR)
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let comment = '## 🧪 Test Results\n\n';
+
+            // Check if cucumber report exists
+            try {
+              if (fs.existsSync('reports/cucumber-report.html')) {
+                comment += '✅ Cucumber tests completed\n';
+              }
+              
+              // Add test results summary
+              const testResults = fs.readdirSync('test-results/').filter(f => f.includes('failed-'));
+              if (testResults.length > 0) {
+                comment += `❌ ${testResults.length} test(s) failed\n`;
+              } else {
+                comment += '✅ All tests passed\n';
+              }
+            } catch (error) {
+              comment += '⚠️ Could not read test results\n';
+            }
+
+            comment += '\nNode.js version: ${{ matrix.node-version }}\n';
+            comment += 'Environment: Staging\n';
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  deploy:
+    name: Deploy Test Reports
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download test artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-results-*
+          merge-multiple: true
+          path: ./test-results
+
+      - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./test-results/reports
+          destination_dir: test-reports
+
+      - name: Comment deployment status
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commit = context.sha.substring(0, 7);
+            const comment = `🚀 **Deployment Complete**
+
+            Test reports have been deployed to GitHub Pages:
+            📊 [View Test Reports](https://your-username.github.io/playwright-automation-ts-v2/test-reports/)
+
+            Commit: \`${commit}\`
+            Branch: \`main\``;
+
+            // Create a commit comment
+            github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: comment
+            });
+
+  notification:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    needs: [test, deploy]
+    if: always() && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Notify on success
+        if: needs.test.result == 'success'
+        run: |
+          echo "✅ All tests passed successfully!"
+          echo "🎉 Ready for production deployment"
+
+      - name: Notify on failure
+        if: needs.test.result == 'failure'
+        run: |
+          echo "❌ Tests failed!"
+          echo "🚨 Deployment blocked"
+          exit 1

@@ -7,7 +7,15 @@
     "cucumber:headless": "HEADLESS=true cucumber-js --config config/cucumber.js",
     "cucumber:headed": "HEADLESS=false cucumber-js --config config/cucumber.js",
     "test": "npm run cucumber:headless",
-    "test:debug": "npm run cucumber:headed"
+    "test:debug": "npm run cucumber:headed",
+    "test:smoke": "npm run cucumber:headless -- --tags '@smoke'",
+    "test:positive": "npm run cucumber:headless -- --tags '@positive'",
+    "test:negative": "npm run cucumber:headless -- --tags '@negative'",
+    "test:ci": "npm run cucumber:headless",
+    "lint": "echo 'Add linting tool like ESLint here'",
+    "format": "echo 'Add formatting tool like Prettier here'",
+    "playwright:install": "npx playwright install --with-deps chromium",
+    "validate:ci": "chmod +x scripts/validate-ci.sh && ./scripts/validate-ci.sh"
   },
   "keywords": [],
   "author": "",
