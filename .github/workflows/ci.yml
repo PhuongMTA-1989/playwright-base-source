@@ -24,6 +24,8 @@ jobs:
   test:
     name: Run Playwright + Cucumber Tests
     runs-on: ubuntu-latest
+    env:
+      Greeting: Hello
 
     strategy:
       matrix:
