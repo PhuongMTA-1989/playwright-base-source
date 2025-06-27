@@ -80,24 +80,56 @@ This project includes a comprehensive CI/CD pipeline using GitHub Actions:
 
 ### 📊 **Test Reports**
 
-- Test results are automatically uploaded as artifacts
+- Test results are automatically uploaded as workflow artifacts
 - Failed test screenshots are preserved for debugging
-- HTML reports available in GitHub Pages (main branch)
-- PR comments include test summary
+- HTML reports available as downloadable artifacts from workflow runs
+- PR comments include test summary with direct links to artifacts
+
+**For Private Repositories:**
+- Reports are archived as workflow artifacts (30-day retention)
+- Download from: Actions → Workflow Run → Artifacts section
+- Alternative deployment options available in `docs/deployment-alternatives.md`
+
+**For Public Repositories or GitHub Pro/Team/Enterprise:**
+- Can enable GitHub Pages deployment (see deployment alternatives)
 
 ### 🔧 **Setup Instructions**
 
+#### **Option A: Basic Artifact Storage** (Current Default)
+- Reports automatically archived as workflow artifacts
+- Download from Actions → Workflow Run → Artifacts
+- Works for all repository types
+
+#### **Option B: AWS S3 Deployment** ⭐ **Recommended for Private Repos**
+1. **Quick Setup:**
+   ```bash
+   npm run setup:s3
+   ```
+   Interactive script handles everything automatically!
+
+2. **Manual Setup:**
+   - Detailed guide: [`docs/S3-DEPLOYMENT.md`](docs/S3-DEPLOYMENT.md)
+
+3. **Switch to S3 Workflow:**
+   ```bash
+   mv .github/workflows/ci.yml .github/workflows/ci-backup.yml
+   mv .github/workflows/ci-s3.yml .github/workflows/ci.yml
+   ```
+
+#### **Option C: GitHub Pages** (Public repos or GitHub Pro+)
 1. **Enable GitHub Pages:**
    - Go to Repository Settings → Pages
    - Set source to "GitHub Actions"
+   - Uncomment GitHub Pages deployment in workflow
 
-2. **Configure Secrets (if needed):**
+**General Configuration:**
+1. **Configure Repository Variables (Optional):**
    ```bash
-   # No secrets required for basic setup
-   # Add BASE_URL as repository variable if different environments needed
+   # Add as repository variables if different environments needed
+   BASE_URL=https://your-app-url.com
    ```
 
-3. **Branch Protection:**
+2. **Branch Protection Rules:**
    - Require PR reviews
    - Require status checks to pass
    - Include "Run Playwright + Cucumber Tests" in required checks

@@ -15,7 +15,8 @@
     "lint": "echo 'Add linting tool like ESLint here'",
     "format": "echo 'Add formatting tool like Prettier here'",
     "playwright:install": "npx playwright install --with-deps chromium",
-    "validate:ci": "chmod +x scripts/validate-ci.sh && ./scripts/validate-ci.sh"
+    "validate:ci": "chmod +x scripts/validate-ci.sh && ./scripts/validate-ci.sh",
+    "setup:s3": "chmod +x scripts/setup-s3.sh && ./scripts/setup-s3.sh"
   },
   "keywords": [],
   "author": "",

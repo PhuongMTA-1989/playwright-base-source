@@ -1,0 +1,53 @@
+name: Deploy to Public Reports Repo
+
+on:
+  workflow_run:
+    workflows: ['CI/CD Pipeline']
+    types:
+      - completed
+    branches: [main]
+
+jobs:
+  deploy-reports:
+    name: Deploy Reports to Public Repo
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Download test artifacts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            let allArtifacts = await github.rest.actions.listWorkflowRunArtifacts({
+               owner: context.repo.owner,
+               repo: context.repo.repo,
+               run_id: context.payload.workflow_run.id,
+            });
+
+            let matchArtifact = allArtifacts.data.artifacts.filter((artifact) => {
+              return artifact.name == "consolidated-test-reports"
+            })[0];
+
+            if (matchArtifact) {
+              let download = await github.rest.actions.downloadArtifact({
+                 owner: context.repo.owner,
+                 repo: context.repo.repo,
+                 artifact_id: matchArtifact.id,
+                 archive_format: 'zip',
+              });
+              
+              let fs = require('fs');
+              fs.writeFileSync(`${process.env.GITHUB_WORKSPACE}/test-reports.zip`, Buffer.from(download.data));
+            }
+
+      - name: Extract reports
+        run: |
+          unzip test-reports.zip -d ./reports/
+
+      - name: Deploy to public reports repo
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          personal_token: ${{ secrets.REPORTS_TOKEN }}
+          external_repository: your-username/playwright-test-reports
+          publish_dir: ./reports
+          destination_dir: ${{ github.repository_owner }}/${{ github.event.repository.name }}

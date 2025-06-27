@@ -12,7 +12,20 @@ on:
         required: false
         default: ''
       environment:
-        description: 'Environment to test against'
+        de            const comment = `🚀 **Test Reports Deployed to S3**
+            
+            📊 **Live Reports:**
+            - [📋 Branch Dashboard](${process.env.REPORT_URL})
+            - [🥒 Cucumber Report](${process.env.CUCUMBER_URL})
+            - [🎭 Playwright Report](${process.env.PLAYWRIGHT_URL})
+            
+            **Details:**
+            - Commit: \`${commit}\`
+            - Branch: \`main\`
+            - Timestamp: \`${process.env.TIMESTAMP}\`
+            - S3 Bucket: \`${{ vars.S3_BUCKET_NAME }}\`
+            
+            💡 **Note**: Reports are automatically updated on every push to main/develop branches.`;: 'Environment to test against'
         required: false
         default: 'staging'
         type: choice
@@ -147,7 +160,7 @@ jobs:
             });
 
   deploy:
-    name: Deploy Test Reports
+    name: Deploy Reports to S3
     runs-on: ubuntu-latest
     needs: test
     if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
@@ -163,13 +176,133 @@ jobs:
           merge-multiple: true
           path: ./test-results
 
-      - name: Deploy to GitHub Pages
-        if: github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Prepare reports for S3
+        run: |
+          # Create a structured directory for S3
+          mkdir -p s3-reports
+          
+          # Copy reports with timestamp and branch info
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          COMMIT_SHA=${GITHUB_SHA:0:7}
+          
+          # Create directory structure: branch/timestamp-commit/
+          REPORT_DIR="s3-reports/${BRANCH_NAME}/${TIMESTAMP}-${COMMIT_SHA}"
+          mkdir -p "$REPORT_DIR"
+          
+          # Copy all test results
+          if [ -d "test-results" ]; then
+            cp -r test-results/* "$REPORT_DIR/" 2>/dev/null || echo "No test-results to copy"
+          fi
+          
+          # Create index.html for easy navigation
+          cat > "s3-reports/${BRANCH_NAME}/index.html" << EOF
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Test Reports - ${BRANCH_NAME}</title>
+              <style>
+                  body { font-family: Arial, sans-serif; margin: 40px; }
+                  .header { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+                  .report-link { display: block; padding: 10px; margin: 5px 0; background: #e8f4fd; border-radius: 4px; text-decoration: none; }
+                  .report-link:hover { background: #d1ecf1; }
+              </style>
+          </head>
+          <body>
+              <div class="header">
+                  <h1>Test Reports - ${BRANCH_NAME} Branch</h1>
+                  <p>Last updated: $(date)</p>
+                  <p>Commit: ${COMMIT_SHA}</p>
+              </div>
+              <h2>Latest Report</h2>
+              <a href="${TIMESTAMP}-${COMMIT_SHA}/reports/cucumber-report.html" class="report-link">
+                  📊 Cucumber HTML Report (${TIMESTAMP})
+              </a>
+              <a href="${TIMESTAMP}-${COMMIT_SHA}/playwright-report/index.html" class="report-link">
+                  🎭 Playwright HTML Report (${TIMESTAMP})
+              </a>
+          </body>
+          </html>
+          EOF
+          
+          # Create root index.html
+          cat > "s3-reports/index.html" << EOF
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Test Reports Dashboard</title>
+              <style>
+                  body { font-family: Arial, sans-serif; margin: 40px; }
+                  .header { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+                  .branch-link { display: block; padding: 15px; margin: 10px 0; background: #e8f4fd; border-radius: 8px; text-decoration: none; }
+                  .branch-link:hover { background: #d1ecf1; }
+              </style>
+          </head>
+          <body>
+              <div class="header">
+                  <h1>🧪 Test Reports Dashboard</h1>
+                  <p>Automated test reports for Playwright + Cucumber</p>
+                  <p>Last updated: $(date)</p>
+              </div>
+              <h2>Available Branches</h2>
+              <a href="main/index.html" class="branch-link">
+                  🌟 Main Branch Reports
+              </a>
+              <a href="develop/index.html" class="branch-link">
+                  🚧 Develop Branch Reports
+              </a>
+          </body>
+          </html>
+          EOF
+          
+          echo "REPORT_PATH=${REPORT_DIR}" >> $GITHUB_ENV
+          echo "BRANCH_NAME=${BRANCH_NAME}" >> $GITHUB_ENV
+          echo "TIMESTAMP=${TIMESTAMP}" >> $GITHUB_ENV
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./test-results/reports
-          destination_dir: test-reports
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Upload reports to S3
+        run: |
+          # Upload reports with proper content types
+          aws s3 sync s3-reports/ s3://${{ vars.S3_BUCKET_NAME }}/test-reports/ \
+            --delete \
+            --cache-control "max-age=86400" \
+            --metadata-directive REPLACE \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+          
+          # Upload other files (CSS, JS, images, etc.)
+          aws s3 sync s3-reports/ s3://${{ vars.S3_BUCKET_NAME }}/test-reports/ \
+            --cache-control "max-age=86400" \
+            --exclude "*.html"
+
+      - name: Generate S3 URLs
+        run: |
+          BUCKET_NAME="${{ vars.S3_BUCKET_NAME }}"
+          AWS_REGION="${{ vars.AWS_REGION || 'us-east-1' }}"
+          
+          if [ "${{ vars.S3_PUBLIC_ACCESS }}" = "true" ]; then
+            # Public S3 URL
+            REPORT_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${BRANCH_NAME}/index.html"
+            CUCUMBER_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${REPORT_PATH#s3-reports/}/reports/cucumber-report.html"
+            PLAYWRIGHT_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${REPORT_PATH#s3-reports/}/playwright-report/index.html"
+          else
+            # CloudFront or custom domain URL (if configured)
+            DOMAIN="${{ vars.REPORTS_DOMAIN || '${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com' }}"
+            REPORT_URL="https://${DOMAIN}/test-reports/${BRANCH_NAME}/index.html"
+            CUCUMBER_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/reports/cucumber-report.html"
+            PLAYWRIGHT_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/playwright-report/index.html"
+          fi
+          
+          echo "REPORT_URL=${REPORT_URL}" >> $GITHUB_ENV
+          echo "CUCUMBER_URL=${CUCUMBER_URL}" >> $GITHUB_ENV
+          echo "PLAYWRIGHT_URL=${PLAYWRIGHT_URL}" >> $GITHUB_ENV
 
       - name: Comment deployment status
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -177,13 +310,15 @@ jobs:
         with:
           script: |
             const commit = context.sha.substring(0, 7);
-            const comment = `🚀 **Deployment Complete**
+            const comment = `� **Test Reports Ready**
 
-            Test reports have been deployed to GitHub Pages:
-            📊 [View Test Reports](https://your-username.github.io/playwright-automation-ts-v2/test-reports/)
+            Test reports have been archived as workflow artifacts:
+            � [Download Test Reports](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
 
             Commit: \`${commit}\`
-            Branch: \`main\``;
+            Branch: \`main\`
+
+            💡 **Tip**: Click on the workflow run above and download the "consolidated-test-reports" artifact to view HTML reports locally.`;
 
             // Create a commit comment
             github.rest.repos.createCommitComment({

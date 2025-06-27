@@ -1,0 +1,341 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      test_tags:
+        description: 'Test tags to run (e.g., @smoke, @positive)'
+        required: false
+        default: ''
+      environment:
+        description: 'Environment to test against'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  test:
+    name: Run Playwright + Cucumber Tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+      fail-fast: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint code
+        run: |
+          if [ -f "package.json" ] && grep -q "lint" package.json; then
+            npm run lint
+          else
+            echo "No lint script found, skipping..."
+          fi
+        continue-on-error: true
+
+      - name: Type check
+        run: |
+          if [ -f "tsconfig.json" ]; then
+            npx tsc --noEmit
+          else
+            echo "No tsconfig.json found, skipping type check..."
+          fi
+        continue-on-error: true
+
+      - name: Run tests with tags (manual trigger)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_tags != ''
+        run: npm run cucumber:headless -- --tags "${{ github.event.inputs.test_tags }}"
+        env:
+          HEADLESS: true
+          BASE_URL: ${{ github.event.inputs.environment == 'production' && 'https://dummy-demo-njndex.web.app/' || 'https://dummy-demo-njndex.web.app/' }}
+
+      - name: Run smoke tests (PR)
+        if: github.event_name == 'pull_request'
+        run: npm run cucumber:headless -- --tags "@smoke"
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Run all tests (push to main/develop)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+        run: npm run test
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Run all tests (default)
+        if: github.event_name != 'workflow_dispatch' && github.event_name != 'pull_request' && !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'))
+        run: npm run test
+        env:
+          HEADLESS: true
+          BASE_URL: https://dummy-demo-njndex.web.app/
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-node-${{ matrix.node-version }}
+          path: |
+            test-results/
+            reports/
+            playwright-report/
+          retention-days: 7
+
+      - name: Upload screenshots on failure
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots-node-${{ matrix.node-version }}
+          path: test-results/failed-*.png
+          retention-days: 7
+
+      - name: Generate test report comment (PR)
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let comment = '## 🧪 Test Results\n\n';
+
+            // Check if cucumber report exists
+            try {
+              if (fs.existsSync('reports/cucumber-report.html')) {
+                comment += '✅ Cucumber tests completed\n';
+              }
+              
+              // Add test results summary
+              const testResults = fs.readdirSync('test-results/').filter(f => f.includes('failed-'));
+              if (testResults.length > 0) {
+                comment += `❌ ${testResults.length} test(s) failed\n`;
+              } else {
+                comment += '✅ All tests passed\n';
+              }
+            } catch (error) {
+              comment += '⚠️ Could not read test results\n';
+            }
+
+            comment += '\nNode.js version: ${{ matrix.node-version }}\n';
+            comment += 'Environment: Staging\n';
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+  deploy:
+    name: Deploy Reports to S3
+    runs-on: ubuntu-latest
+    needs: test
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download test artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-results-*
+          merge-multiple: true
+          path: ./test-results
+
+      - name: Prepare reports for S3
+        run: |
+          # Create a structured directory for S3
+          mkdir -p s3-reports
+
+          # Copy reports with timestamp and branch info
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          COMMIT_SHA=${GITHUB_SHA:0:7}
+
+          # Create directory structure: branch/timestamp-commit/
+          REPORT_DIR="s3-reports/${BRANCH_NAME}/${TIMESTAMP}-${COMMIT_SHA}"
+          mkdir -p "$REPORT_DIR"
+
+          # Copy all test results
+          if [ -d "test-results" ]; then
+            cp -r test-results/* "$REPORT_DIR/" 2>/dev/null || echo "No test-results to copy"
+          fi
+
+          # Create index.html for easy navigation
+          cat > "s3-reports/${BRANCH_NAME}/index.html" << EOF
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Test Reports - ${BRANCH_NAME}</title>
+              <style>
+                  body { font-family: Arial, sans-serif; margin: 40px; }
+                  .header { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+                  .report-link { display: block; padding: 10px; margin: 5px 0; background: #e8f4fd; border-radius: 4px; text-decoration: none; }
+                  .report-link:hover { background: #d1ecf1; }
+              </style>
+          </head>
+          <body>
+              <div class="header">
+                  <h1>Test Reports - ${BRANCH_NAME} Branch</h1>
+                  <p>Last updated: $(date)</p>
+                  <p>Commit: ${COMMIT_SHA}</p>
+              </div>
+              <h2>Latest Report</h2>
+              <a href="${TIMESTAMP}-${COMMIT_SHA}/reports/cucumber-report.html" class="report-link">
+                  📊 Cucumber HTML Report (${TIMESTAMP})
+              </a>
+              <a href="${TIMESTAMP}-${COMMIT_SHA}/playwright-report/index.html" class="report-link">
+                  🎭 Playwright HTML Report (${TIMESTAMP})
+              </a>
+          </body>
+          </html>
+          EOF
+
+          # Create root index.html
+          cat > "s3-reports/index.html" << EOF
+          <!DOCTYPE html>
+          <html>
+          <head>
+              <title>Test Reports Dashboard</title>
+              <style>
+                  body { font-family: Arial, sans-serif; margin: 40px; }
+                  .header { background: #f5f5f5; padding: 20px; border-radius: 8px; }
+                  .branch-link { display: block; padding: 15px; margin: 10px 0; background: #e8f4fd; border-radius: 8px; text-decoration: none; }
+                  .branch-link:hover { background: #d1ecf1; }
+              </style>
+          </head>
+          <body>
+              <div class="header">
+                  <h1>🧪 Test Reports Dashboard</h1>
+                  <p>Automated test reports for Playwright + Cucumber</p>
+                  <p>Last updated: $(date)</p>
+              </div>
+              <h2>Available Branches</h2>
+              <a href="main/index.html" class="branch-link">
+                  🌟 Main Branch Reports
+              </a>
+              <a href="develop/index.html" class="branch-link">
+                  🚧 Develop Branch Reports
+              </a>
+          </body>
+          </html>
+          EOF
+
+          echo "REPORT_PATH=${REPORT_DIR}" >> $GITHUB_ENV
+          echo "BRANCH_NAME=${BRANCH_NAME}" >> $GITHUB_ENV
+          echo "TIMESTAMP=${TIMESTAMP}" >> $GITHUB_ENV
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Upload reports to S3
+        run: |
+          # Upload reports with proper content types
+          aws s3 sync s3-reports/ s3://${{ vars.S3_BUCKET_NAME }}/test-reports/ \
+            --delete \
+            --cache-control "max-age=86400" \
+            --metadata-directive REPLACE \
+            --content-type "text/html" \
+            --exclude "*" \
+            --include "*.html"
+
+          # Upload other files (CSS, JS, images, etc.)
+          aws s3 sync s3-reports/ s3://${{ vars.S3_BUCKET_NAME }}/test-reports/ \
+            --cache-control "max-age=86400" \
+            --exclude "*.html"
+
+      - name: Generate S3 URLs
+        run: |
+          BUCKET_NAME="${{ vars.S3_BUCKET_NAME }}"
+          AWS_REGION="${{ vars.AWS_REGION || 'us-east-1' }}"
+
+          if [ "${{ vars.S3_PUBLIC_ACCESS }}" = "true" ]; then
+            # Public S3 URL
+            REPORT_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${BRANCH_NAME}/index.html"
+            CUCUMBER_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${REPORT_PATH#s3-reports/}/reports/cucumber-report.html"
+            PLAYWRIGHT_URL="https://${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/test-reports/${REPORT_PATH#s3-reports/}/playwright-report/index.html"
+          else
+            # CloudFront or custom domain URL (if configured)
+            DOMAIN="${{ vars.REPORTS_DOMAIN || '${BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com' }}"
+            REPORT_URL="https://${DOMAIN}/test-reports/${BRANCH_NAME}/index.html"
+            CUCUMBER_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/reports/cucumber-report.html"
+            PLAYWRIGHT_URL="https://${DOMAIN}/test-reports/${REPORT_PATH#s3-reports/}/playwright-report/index.html"
+          fi
+
+          echo "REPORT_URL=${REPORT_URL}" >> $GITHUB_ENV
+          echo "CUCUMBER_URL=${CUCUMBER_URL}" >> $GITHUB_ENV
+          echo "PLAYWRIGHT_URL=${PLAYWRIGHT_URL}" >> $GITHUB_ENV
+
+      - name: Comment deployment status
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commit = context.sha.substring(0, 7);
+            const comment = `🚀 **Test Reports Deployed to S3**
+
+            📊 **Live Reports:**
+            - [📋 Branch Dashboard](${process.env.REPORT_URL})
+            - [🥒 Cucumber Report](${process.env.CUCUMBER_URL})
+            - [🎭 Playwright Report](${process.env.PLAYWRIGHT_URL})
+
+            **Details:**
+            - Commit: \`${commit}\`
+            - Branch: \`main\`
+            - Timestamp: \`${process.env.TIMESTAMP}\`
+            - S3 Bucket: \`${{ vars.S3_BUCKET_NAME }}\`
+
+            💡 **Note**: Reports are automatically updated on every push to main/develop branches.`;
+
+            // Create a commit comment
+            github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: comment
+            });
+
+  notification:
+    name: Send Notifications
+    runs-on: ubuntu-latest
+    needs: [test, deploy]
+    if: always() && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Notify on success
+        if: needs.test.result == 'success'
+        run: |
+          echo "✅ All tests passed successfully!"
+          echo "🎉 Ready for production deployment"
+
+      - name: Notify on failure
+        if: needs.test.result == 'failure'
+        run: |
+          echo "❌ Tests failed!"
+          echo "🚨 Deployment blocked"
+          exit 1
