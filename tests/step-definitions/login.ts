@@ -10,8 +10,8 @@ let loginPage: LoginPage
 Before({ tags: '@login' }, async function () {
   try {
     browser = await chromium.launch({
-      headless: false,
-      slowMo: 100, // Slow down for better visibility during development
+      headless: process.env.HEADLESS !== 'false', // Default to headless unless explicitly set to false
+      slowMo: process.env.HEADLESS !== 'false' ? 0 : 100, // No slowMo in headless mode
       args: ['--no-sandbox', '--disable-setuid-sandbox'], // Better compatibility
     })
     page = await browser.newPage()

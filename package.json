@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "cucumber": "cucumber-js --config config/cucumber.js"
+    "cucumber": "cucumber-js --config config/cucumber.js",
+    "cucumber:headless": "HEADLESS=true cucumber-js --config config/cucumber.js",
+    "cucumber:headed": "HEADLESS=false cucumber-js --config config/cucumber.js",
+    "test": "npm run cucumber:headless",
+    "test:debug": "npm run cucumber:headed"
   },
   "keywords": [],
   "author": "",
