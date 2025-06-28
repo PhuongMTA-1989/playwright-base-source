@@ -15,6 +15,18 @@
         "declaration": false,
         "outDir": "./dist",
         "rootDir": "./",
+        "baseUrl": "./",
+        "paths": {
+            "@/*": ["./*"],
+            "@/tests/*": ["./tests/*"],
+            "@/utils/*": ["./utils/*"],
+            "@/data/*": ["./data/*"],
+            "@/config/*": ["./config/*"],
+            "@/pages/*": ["./tests/pages/*"],
+            "@/fixtures/*": ["./tests/fixtures/*"],
+            "@/step-definitions/*": ["./tests/step-definitions/*"],
+            "@/features/*": ["./tests/features/*"]
+        },
         "types": [
             "node",
             "@playwright/test",

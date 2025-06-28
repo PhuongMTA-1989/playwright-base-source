@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'path';
 
 /**
  * Read environment variables from file.
@@ -13,7 +14,8 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   // timeout: 1000 * 40, // 5 seconds
-  timeout: 1000 * 30, // 5 seconds
+  // timeout: 1000 * 30, // 5 seconds
+  timeout: 1000 * 10, // 5 seconds
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,

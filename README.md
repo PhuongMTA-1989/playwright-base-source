@@ -42,6 +42,8 @@ npm run test:positive   # Positive scenarios
 npm run test:negative   # Negative scenarios
 
 # Run with custom tags
+HEADLESS=false npm run cucumber -- --tags "@signup"
+npm run cucumber -- --tags "@signup"
 npm run cucumber:headless -- --tags "@positive and @smoke"
 npm run cucumber:headless -- --tags "@login" --fail-fast
 ```
@@ -159,3 +161,10 @@ You can manually trigger tests with specific parameters:
 - ✅ Comprehensive artifact collection
 - ✅ Automated deployment of reports
 - ✅ Security scanning integration
+
+
+
+```bash
+npm run cucumber -- --tags "@order-flow"
+npm run cucumber -- --tags "@complete-flow"
+```

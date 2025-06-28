@@ -18,6 +18,7 @@ module.exports = {
             "tests/step-definitions/*.ts"
         ],
         requireModule: [
+            "tsconfig-paths/register",
             "ts-node/register"
         ],
         worldParameters: {

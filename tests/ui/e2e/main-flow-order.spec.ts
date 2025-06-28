@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { DataHelper, TestData } from "../../../utils/data-helper";
+import { DataHelper, TestData } from "@/utils/data-helper";
 
 test.use({
   video: {
