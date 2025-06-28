@@ -1,0 +1,47 @@
+{
+  "cookies": [
+    {
+      "name": "NixLoggerIdentityServiceProvider.server.accessToken",
+      "value": "371%7Cn2oEWBWesIEZtPab2MC63PBkBTwRTgsaZP2p2SxV6476f81d",
+      "domain": "dummy-demo-njndex.web.app",
+      "path": "/",
+      "expires": 1753685790.215694,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NixLoggerIdentityServiceProvider.server.userData",
+      "value": "%7B%22id%22%3A159%2C%22type%22%3A%22customer%22%2C%22name%22%3A%22user_1751093785691_254%22%2C%22email%22%3A%22user_1751093785691_254%40example.com%22%2C%22timezone%22%3Anull%2C%22lastLoginAt%22%3Anull%2C%22createdAt%22%3A%222025-06-28T06%3A56%3A28.000000Z%22%2C%22updatedAt%22%3A%222025-06-28T06%3A56%3A28.000000Z%22%2C%22avatar%22%3A%22https%3A%2F%2Fgravatar.com%2Favatar%2F63369270d9688078bca42b1bacd91656%3Fs%3D%26d%3Dmp%22%2C%22active%22%3Atrue%7D",
+      "domain": "dummy-demo-njndex.web.app",
+      "path": "/",
+      "expires": 1753685790.494841,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://dummy-demo-njndex.web.app",
+      "localStorage": [
+        {
+          "name": "i18nextLng",
+          "value": "en"
+        },
+        {
+          "name": "authStore",
+          "value": "{\"state\":{\"token\":\"371|n2oEWBWesIEZtPab2MC63PBkBTwRTgsaZP2p2SxV6476f81d\",\"user\":{\"id\":159,\"type\":\"customer\",\"name\":\"user_1751093785691_254\",\"email\":\"user_1751093785691_254@example.com\",\"timezone\":null,\"lastLoginAt\":null,\"createdAt\":\"2025-06-28T06:56:28.000000Z\",\"updatedAt\":\"2025-06-28T06:56:28.000000Z\",\"avatar\":\"https://gravatar.com/avatar/63369270d9688078bca42b1bacd91656?s=&d=mp\",\"active\":true}},\"version\":0}"
+        },
+        {
+          "name": "NixLoggerIdentityServiceProvider.server.accessToken",
+          "value": "371|n2oEWBWesIEZtPab2MC63PBkBTwRTgsaZP2p2SxV6476f81d"
+        },
+        {
+          "name": "NixLoggerIdentityServiceProvider.server.userData",
+          "value": "{\"id\":159,\"type\":\"customer\",\"name\":\"user_1751093785691_254\",\"email\":\"user_1751093785691_254@example.com\",\"timezone\":null,\"lastLoginAt\":null,\"createdAt\":\"2025-06-28T06:56:28.000000Z\",\"updatedAt\":\"2025-06-28T06:56:28.000000Z\",\"avatar\":\"https://gravatar.com/avatar/63369270d9688078bca42b1bacd91656?s=&d=mp\",\"active\":true}"
+        }
+      ]
+    }
+  ]
+}

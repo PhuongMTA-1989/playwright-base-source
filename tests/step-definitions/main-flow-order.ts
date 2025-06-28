@@ -2,6 +2,9 @@ import { Given, Then, When } from '@cucumber/cucumber'
 import { expect } from '@playwright/test'
 import { debugPending, sleep, waitForButtonSubmission } from '../../utils/helpers'
 import {
+  authFile,
+  cleanAuthStorage,
+  ensureLoggedOut,
   getCurrentProductStock,
   getPage,
   getQuantityOrdered,
@@ -9,14 +12,19 @@ import {
   getUserData,
   setCurrentProductStock,
   setQuantityOrdered,
+  waitForButtonSubmit,
 } from './hooks/order-flow-browser-hooks'
 
-// Given steps (setup/preconditions)
 Given('I am on the e-commerce homepage', async function () {
   const page = getPage()
   const testData = getTestData()
   await page.goto(testData.baseUrl)
   await expect(page).toHaveURL(testData.baseUrl)
+})
+
+// Given steps (setup/preconditions)
+Given('I am logged out', async function () {
+  await ensureLoggedOut(getPage())
 })
 
 // When steps (actions)
@@ -25,30 +33,7 @@ When('I click the {string} button', async function (buttonText: string) {
   const page = getPage()
   await debugPending(page)
   await page.getByRole('button', { name: buttonText }).click()
-
-  // Handle different button states for form submission buttons
-  if (['Sign up', 'Login', 'Place Order'].includes(buttonText)) {
-    console.log(`Waiting for ${buttonText} button to complete submission`)
-    const buttons = [
-      ['Sign up', 'Signing up...'],
-      ['Login', 'Logging in...'],
-      ['Place Order', 'Placing Order...'],
-    ]
-
-    for (const [button, loadingText] of buttons) {
-      if (buttonText === button) {
-        await waitForButtonSubmission(page, button, loadingText)
-      }
-    }
-  } else if (['Proceed to Checkout', 'Save Address', 'Continue Shopping'].includes(buttonText)) {
-    // For buttons that don't change text but still need to wait for completion
-    console.log(`Waiting for ${buttonText} button to complete action`)
-    await waitForButtonSubmission(page, buttonText, null) // Uses original buttonText as loadingText
-  }
-  console.log(`Button clicked ${buttonText} - DONE`)
-
-  await sleep(500)
-  await page.screenshot({ path: 'screenshots/signup-form.png' })
+  await waitForButtonSubmit(page, buttonText)
 })
 
 When('I click the {string} link', async function (linkText: string) {
@@ -114,7 +99,7 @@ When('I navigate to the shopping page', async function () {
   // Try different approaches to navigate to shopping
   try {
     // First try the logo link
-    await page.getByRole('link', { name: 'Logo Nix Demo EC' }).click()
+    await page.getByRole('link', { name: 'Ecommerce', exact: true }).click()
   } catch {
     try {
       // Then try the home link
@@ -337,7 +322,7 @@ Then('I should be successfully signed up', async function () {
 Then('I should be successfully logged in to the profile page', async function () {
   const page = getPage()
   const userData = getUserData()
-  await expect(page.getByRole('heading', { name: 'My Profile' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My Profile' })).toBeVisible()
 })
 
 Then('I should see my profile information displayed correctly', async function () {
@@ -345,8 +330,8 @@ Then('I should see my profile information displayed correctly', async function (
   const userData = getUserData()
   await expect(page.locator('input[name="name"]')).toHaveValue(userData.username)
   await expect(page.locator('input[name="email"]')).toHaveValue(userData.email)
+  await page.context().storageState({ path: authFile })
 })
-
 
 Then('the product should be added to my cart with correct quantity', async function () {
   const page = getPage()

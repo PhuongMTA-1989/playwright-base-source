@@ -20,7 +20,7 @@ export class FileHelper {
   /**
    * Ensures the results directory exists
    */
-  private static ensureDirectoryExists(dirPath: string): void {
+  public static ensureDirectoryExists(dirPath: string): void {
     if (!fs.existsSync(dirPath)) {
       fs.mkdirSync(dirPath, { recursive: true });
     }

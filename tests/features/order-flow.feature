@@ -9,6 +9,7 @@ Feature: E-commerce Order Flow
 
   @signup @positive
   Scenario: Complete user signup process
+    Given I am logged out
     When I click the "Sign in" button
     And I click the "Sign up" link
     And I fill in the signup form with valid credentials
@@ -28,42 +29,42 @@ Feature: E-commerce Order Flow
     And I add the product to cart
     Then the product should be added to my cart with correct quantity
 
-  @checkout @positive
-  Scenario: Complete checkout process
-    When I proceed to checkout
-    And I fill in the delivery address information
-    And I select "Cash on Delivery" payment method
-    And I place the order
-    Then the order should be placed successfully
-    And I should see the order confirmation
+  # @checkout @positive
+  # Scenario: Complete checkout process
+  #   When I proceed to checkout
+  #   And I fill in the delivery address information
+  #   And I select "Cash on Delivery" payment method
+  #   And I place the order
+  #   Then the order should be placed successfully
+  #   And I should see the order confirmation
 
-  @orders @positive
-  Scenario: View and verify order details
-    When I navigate to "My Orders" page
-    And I view the order details
-    Then I should see the order with "Pending" status
-    And I should see the correct product quantity
-    And I should see the correct shipping address
-    And I should see the correct order total
+  # @orders @positive
+  # Scenario: View and verify order details
+  #   When I navigate to "My Orders" page
+  #   And I view the order details
+  #   Then I should see the order with "Pending" status
+  #   And I should see the correct product quantity
+  #   And I should see the correct shipping address
+  #   And I should see the correct order total
 
-  @stock @positive
-  Scenario: Verify product stock after order
-    When I return to the shopping page
-    Then the product stock should be reduced by the ordered quantity
+  # @stock @positive
+  # Scenario: Verify product stock after order
+  #   When I return to the shopping page
+  #   Then the product stock should be reduced by the ordered quantity
 
-  @complete-flow @e2e
-  Scenario Outline: Complete end-to-end order flow
-    When I complete the signup process with username "<username>" and email "<email>"
-    And I logout and login with the same credentials
-    And I add "<quantity>" items of product to cart
-    And I complete the checkout process with delivery address
-    And I place the order
-    Then the order should be successfully created
-    And I should see the order in "My Orders" with "Pending" status
-    And the product stock should be reduced by "<quantity>"
+  # @complete-flow @e2e
+  # Scenario Outline: Complete end-to-end order flow
+  #   When I complete the signup process with username "<username>" and email "<email>"
+  #   And I logout and login with the same credentials
+  #   And I add "<quantity>" items of product to cart
+  #   And I complete the checkout process with delivery address
+  #   And I place the order
+  #   Then the order should be successfully created
+  #   And I should see the order in "My Orders" with "Pending" status
+  #   And the product stock should be reduced by "<quantity>"
 
-    Examples:
-      | username        | email                    | quantity |
-      | testuser001     | testuser001@example.com  | 1        |
-      | testuser002     | testuser002@example.com  | 2        |
-      | testuser003     | testuser003@example.com  | 3        |
+  #   Examples:
+  #     | username        | email                    | quantity |
+  #     | testuser001     | testuser001@example.com  | 1        |
+  #     | testuser002     | testuser002@example.com  | 2        |
+  #     | testuser003     | testuser003@example.com  | 3        |

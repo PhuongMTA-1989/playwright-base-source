@@ -1,21 +1,49 @@
 import { After, Before } from '@cucumber/cucumber'
+import { expect } from '@playwright/test'
 import { Browser, Page, chromium } from '@playwright/test'
 import { DataHelper, TestData } from '@/utils/data-helper'
+import path from 'path'
+import fs from 'fs'
+import { FileHelper } from '../../../utils/file-helper'
+import { sleep, waitForButtonSubmission } from '../../../utils/helpers'
 
 let browser: Browser
 let page: Page
 let testData: TestData
 let userData: any
 
+export const authFile = path.join(__dirname, '../playwright/.auth/user.json')
+
+export const ensureAuthFileExists = async () => {
+  FileHelper.ensureDirectoryExists(path.dirname(authFile))
+  if (!fs.existsSync(authFile)) {
+    fs.writeFileSync(authFile, '{}')
+  }
+}
+
+export const cleanAuthStorage = async () => {
+  console.log('cleanAuthStorage')
+  FileHelper.ensureDirectoryExists(path.dirname(authFile))
+  fs.writeFileSync(authFile, '{}')
+}
+
 // Hooks for setup and teardown
 Before({ tags: '@order-flow' }, async function () {
-  try { 
+  try {
+    await ensureAuthFileExists()
     browser = await chromium.launch({
       headless: process.env.HEADLESS !== 'false',
       slowMo: process.env.HEADLESS !== 'false' ? 0 : 100,
       args: ['--no-sandbox', '--disable-setuid-sandbox'],
     })
-    page = await browser.newPage() 
+    const context = await browser.newContext({
+      storageState: authFile,
+      recordVideo: {
+        dir: 'test-results/videos',
+      },
+    })
+    page = await context.newPage()
+    // page = await browser.newPage()
 
     // Set default timeout for all actions
     page.setDefaultTimeout(30000)
@@ -25,10 +53,7 @@ Before({ tags: '@order-flow' }, async function () {
     userData = testData.userCredentials
 
     // Save user credentials at the start of the test
-    const credentialsPath = DataHelper.saveUserCredentials(
-      "main-flow-order",
-      userData
-    )
+    const credentialsPath = DataHelper.saveUserCredentials('main-flow-order', userData)
     console.log(`User credentials saved to: ${credentialsPath}`)
 
     // Enable video recording
@@ -57,15 +82,15 @@ After({ tags: '@order-flow' }, async function (scenario) {
 
     // Save test result data
     const resultPath = DataHelper.saveTestData(
-      "main-flow-order",
+      'main-flow-order',
       testData,
-      scenario.result?.status === 'PASSED' ? 'passed' : 'failed'
+      scenario.result?.status === 'PASSED' ? 'passed' : 'failed',
     )
     console.log(`Test result saved to: ${resultPath}`)
 
     // Stop tracing and save trace file
     await page.context().tracing.stop({
-      path: `test-results/trace-${scenario.pickle.name}-${Date.now()}.zip`
+      path: `test-results/trace-${scenario.pickle.name}-${Date.now()}.zip`,
     })
   } catch (error) {
     console.error('Failed to cleanup:', error)
@@ -94,4 +119,44 @@ export const setQuantityOrdered = (quantity: number) => {
 
 export const setCurrentProductStock = (stock: number) => {
   currentProductStock = stock
-} 
+}
+
+export const ensureLoggedOut = async (targetPage: Page) => {
+  await expect(targetPage.getByTestId('dummy-features-title')).toBeVisible()
+  await expect(targetPage.getByRole('link', { name: 'Ecommerce', exact: true })).toBeVisible()
+  const isLogged = await targetPage.getByTestId('user-dropdown-button').isVisible()
+  if (isLogged) {
+    await targetPage.getByTestId('user-dropdown-button').click()
+    await targetPage.getByRole('menuitem', { name: 'Logout' }).click()
+    await targetPage.getByRole('menuitem', { name: 'Logout' }).waitFor({ state: 'hidden' })
+    await targetPage.getByTestId('user-dropdown-button').waitFor({ state: 'hidden' })
+    const testData = getTestData()
+    await targetPage.goto(testData.baseUrl)
+    await expect(targetPage).toHaveURL(testData.baseUrl)
+  }
+}
+
+export const waitForButtonSubmit = async (targetPage: Page, buttonText: string) => {
+  // Handle different button states for form submission buttons
+  if (['Sign up', 'Login', 'Place Order'].includes(buttonText)) {
+    console.log(`Waiting for ${buttonText} button to complete submission`)
+    const buttons = [
+      ['Sign up', 'Signing up...'],
+      ['Login', 'Logging in...'],
+      ['Place Order', 'Placing Order...'],
+    ]
+
+    for (const [button, loadingText] of buttons) {
+      if (buttonText === button) {
+        await waitForButtonSubmission(targetPage, button, loadingText)
+      }
+    }
+  } else if (['Proceed to Checkout', 'Save Address', 'Continue Shopping'].includes(buttonText)) {
+    // For buttons that don't change text but still need to wait for completion
+    console.log(`Waiting for ${buttonText} button to complete action`)
+    await waitForButtonSubmission(targetPage, buttonText, null) // Uses original buttonText as loadingText
+  }
+  console.log(`Button clicked ${buttonText} - DONE`)
+  await sleep(500)
+  await targetPage.screenshot({ path: 'screenshots/signup-form.png' })
+}
