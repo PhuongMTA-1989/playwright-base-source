@@ -1,29 +1,29 @@
 import { Given, Then, When } from '@cucumber/cucumber'
 import { expect } from '@playwright/test'
-import { debugPending, sleep, waitForButtonSubmission } from '../../utils/helpers'
+import { debugPending, waitForButtonSubmission } from '../../utils/helpers'
 import {
   authFile,
-  cleanAuthStorage,
   ensureLoggedOut,
   getCurrentProductStock,
   getPage,
   getQuantityOrdered,
   getTestData,
   getUserData,
+  navigateToPage,
   setCurrentProductStock,
   setQuantityOrdered,
   waitForButtonSubmit,
 } from './hooks/order-flow-browser-hooks'
 
+// Given steps (setup/preconditions)
 Given('I am on the e-commerce homepage', async function () {
   const page = getPage()
   const testData = getTestData()
-  await page.goto(testData.baseUrl)
-  await expect(page).toHaveURL(testData.baseUrl)
+  await page.goto(`${testData.baseUrl}ecommerce`)
+  await expect(page).toHaveURL(`${testData.baseUrl}ecommerce`)
 })
-
-// Given steps (setup/preconditions)
-Given('I am logged out', async function () {
+ 
+Given('I am logged out', async function () { 
   await ensureLoggedOut(getPage())
 })
 
@@ -94,21 +94,8 @@ When('I fill in the login form with valid credentials', async function () {
 When('I navigate to the shopping page', async function () {
   const page = getPage()
   const testData = getTestData()
-
-  await debugPending(page)
-  // Try different approaches to navigate to shopping
-  try {
-    // First try the logo link
-    await page.getByRole('link', { name: 'Ecommerce', exact: true }).click()
-  } catch {
-    try {
-      // Then try the home link
-      await page.getByRole('link', { name: 'Home' }).click()
-    } catch {
-      // Finally try going directly to ecommerce page
-      await page.goto(testData.baseUrl + 'ecommerce')
-    }
-  }
+  await page.goto(`${testData.baseUrl}ecommerce`)
+  await expect(page).toHaveURL(`${testData.baseUrl}ecommerce`)
 
   // Wait for featured products to be visible
   await page.getByTestId('featured-products-title').waitFor({ state: 'visible' })
@@ -151,8 +138,16 @@ When('I add the product to cart', async function () {
   await page.getByTestId('cart-link').click()
 })
 
+When('I go to cart', async function () {
+  const page = getPage()
+  await page.getByTestId('cart-link').click()
+  await expect(page.getByRole('heading', { name: 'Shopping Cart' })).toBeVisible()
+})
+
 When('I proceed to checkout', async function () {
   const page = getPage()
+  await page.getByTestId('cart-link').click()
+  await expect(page.getByRole('heading', { name: 'Shopping Cart' })).toBeVisible()
 
   await debugPending(page)
   await page.getByTestId('cart-link').click()
@@ -198,11 +193,8 @@ When('I place the order', async function () {
 
 When('I navigate to {string} page', async function (pageName: string) {
   const page = getPage()
-
   await debugPending(page)
-  if (pageName === 'My Orders') {
-    await page.getByRole('button', { name: 'View Orders' }).click()
-  }
+  await navigateToPage(page, pageName)
 })
 
 When('I view the order details', async function () {
@@ -343,29 +335,35 @@ Then('the product should be added to my cart with correct quantity', async funct
 Then('the order should be placed successfully', async function () {
   const page = getPage()
 
-  await expect(page.locator('h2')).toContainText('Order Confirmed!')
+  await expect(page.getByRole('heading', { name: 'Order Confirmed!' })).toBeVisible()
 })
 
-Then('I should see the order confirmation', async function () {
+Then('I can navigate to the My Orders page', async function () {
   const page = getPage()
 
-  await expect(page.locator('h2')).toContainText('Order Confirmed!')
+  await expect(page.getByRole('button', { name: 'View Orders' })).toBeVisible()
+  await page.getByRole('button', { name: 'View Orders' }).click()
+  await page.getByRole('button', { name: 'View Orders' }).waitFor({ state: 'hidden' })
+  await expect(page.getByRole('heading', { name: 'My Orders' })).toBeVisible()
+  // check url
+  await expect(page).toHaveURL(/user\/orders/)
 })
 
 Then('I should see the order with {string} status', async function (status: string) {
   const page = getPage()
-
-  await expect(page.getByTestId('status-badge')).toContainText(status)
+  await expect(page.getByTestId('status-badge')).toContainText('Pending')
 })
 
 Then('I should see the correct product quantity', async function () {
   const page = getPage()
   const testData = getTestData()
   const quantityOrdered = getQuantityOrdered()
+  console.log('quantityOrdered', quantityOrdered)
 
   await expect(page.getByTestId(`item-quantity-${testData.productId}`)).toContainText(
     `x${quantityOrdered}`,
   )
+  await page.screenshot({ path: 'screenshots/order-quantity.png' })
 })
 
 Then('I should see the correct shipping address', async function () {

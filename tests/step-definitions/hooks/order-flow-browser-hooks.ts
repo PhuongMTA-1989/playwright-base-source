@@ -1,9 +1,8 @@
-import { After, Before } from '@cucumber/cucumber'
-import { expect } from '@playwright/test'
-import { Browser, Page, chromium } from '@playwright/test'
 import { DataHelper, TestData } from '@/utils/data-helper'
-import path from 'path'
+import { After, Before } from '@cucumber/cucumber'
+import { Browser, Page, chromium, expect } from '@playwright/test'
 import fs from 'fs'
+import path from 'path'
 import { FileHelper } from '../../../utils/file-helper'
 import { sleep, waitForButtonSubmission } from '../../../utils/helpers'
 
@@ -122,9 +121,15 @@ export const setCurrentProductStock = (stock: number) => {
 }
 
 export const ensureLoggedOut = async (targetPage: Page) => {
-  await expect(targetPage.getByTestId('dummy-features-title')).toBeVisible()
-  await expect(targetPage.getByRole('link', { name: 'Ecommerce', exact: true })).toBeVisible()
+  const startPage = targetPage.url()
+  if (startPage.includes('ecommerce')) {
+    await expect(page.getByTestId('featured-products-title')).toBeVisible()
+  } else {
+    // for home
+    await expect(page.getByTestId('dummy-features-title')).toBeVisible()
+  }
   const isLogged = await targetPage.getByTestId('user-dropdown-button').isVisible()
+  console.log('isLogged', isLogged)
   if (isLogged) {
     await targetPage.getByTestId('user-dropdown-button').click()
     await targetPage.getByRole('menuitem', { name: 'Logout' }).click()
@@ -159,4 +164,16 @@ export const waitForButtonSubmit = async (targetPage: Page, buttonText: string) 
   console.log(`Button clicked ${buttonText} - DONE`)
   await sleep(500)
   await targetPage.screenshot({ path: 'screenshots/signup-form.png' })
+}
+
+export const navigateToPage = async (targetPage: Page, pageName: string) => {
+  const mappingTitle = {
+    'My Orders': { path: 'user/orders', label: 'My Orders' },
+    'Shopping Cart': { path: 'cart', label: 'Shopping Cart' },
+    'Order Confirmed!': { path: 'order-confirmed', label: 'Order Confirmed!' },
+  }
+  const matchItem = mappingTitle[pageName as keyof typeof mappingTitle]
+  console.log('matchItem', matchItem)
+  await targetPage.goto(`${testData.baseUrl}${matchItem.path}`)
+  await expect(targetPage.getByRole('heading', { name: matchItem.label })).toBeVisible()
 }

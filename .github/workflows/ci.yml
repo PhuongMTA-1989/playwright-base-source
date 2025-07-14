@@ -309,6 +309,8 @@ jobs:
             const commit = context.sha.substring(0, 7);
             const comment = `🎉 **Test Reports Ready**
 
+            [Report Detail](https://${{ vars.S3_BUCKET_NAME }}.s3.us-east-1.amazonaws.com/test-reports/index.html)
+
             Test reports have been archived as workflow artifacts:
             📊 [Download Test Reports](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
 

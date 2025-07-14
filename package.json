@@ -12,11 +12,14 @@
     "test:positive": "npm run cucumber:headless -- --tags '@positive'",
     "test:negative": "npm run cucumber:headless -- --tags '@negative'",
     "test:ci": "npm run cucumber:headless",
+    "test:e2e": "npx playwright test",
     "lint": "echo 'Add linting tool like ESLint here'",
     "format": "echo 'Add formatting tool like Prettier here'",
     "playwright:install": "npx playwright install --with-deps chromium",
     "validate:ci": "chmod +x scripts/validate-ci.sh && ./scripts/validate-ci.sh",
-    "setup:s3": "chmod +x scripts/setup-s3.sh && ./scripts/setup-s3.sh"
+    "setup:s3": "chmod +x scripts/setup-s3.sh && ./scripts/setup-s3.sh",
+    "clean:tmp": "chmod +x scripts/clean-tmp-data.sh && ./scripts/clean-tmp-data.sh",
+    "test:init": "mkdir -p tests/step-definitions/playwright/.auth && echo '{}' > tests/step-definitions/playwright/.auth/user.json"
   },
   "keywords": [],
   "author": "",

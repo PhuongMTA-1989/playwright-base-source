@@ -11,3 +11,5 @@ reports/*
 .env
 
 data/auth/results/*
+
+screenshots/*

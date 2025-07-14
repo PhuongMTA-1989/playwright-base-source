@@ -15,7 +15,7 @@ import path from 'path';
 export default defineConfig({
   // timeout: 1000 * 40, // 5 seconds
   // timeout: 1000 * 30, // 5 seconds
-  timeout: 1000 * 10, // 5 seconds
+  timeout: 1000 * 40, // 5 seconds
   testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,

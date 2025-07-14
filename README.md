@@ -42,10 +42,22 @@ npm run test:positive   # Positive scenarios
 npm run test:negative   # Negative scenarios
 
 # Run with custom tags
-HEADLESS=false npm run cucumber -- --tags "@signup"
+npm run test:init && HEADLESS=false npm run cucumber -- --tags "@signup"
+npm run test:init && HEADLESS=false npm run cucumber -- --tags "@order-flow"
 npm run cucumber -- --tags "@signup"
 npm run cucumber:headless -- --tags "@positive and @smoke"
 npm run cucumber:headless -- --tags "@login" --fail-fast
+```
+## run test e2e with playwright
+```bash
+npx playwright test --ui
+npx playwright test tests/ui/e2e/main-flow-order.spec.ts
+npx playwright test tests/ui/e2e/main-flow-order.spec.ts --headed
+npx playwright test tests/ui/e2e/main-flow-order.spec.ts --debug
+
+npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts
+npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts --headed
+npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts --debug
 ```
 
 ## CI/CD Pipeline

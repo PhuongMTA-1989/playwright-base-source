@@ -1,0 +1,30 @@
+import { Given, Then, When } from '@cucumber/cucumber'
+
+// Given steps (setup/preconditions)
+Given('I am on the login page', async function () {})
+
+
+
+// When steps (actions)
+When(
+  'I enter username {string} and password {string}',
+  async function (username: string, password: string) {},
+)
+
+When('I click the login button', async function () {})
+
+
+
+
+// Then steps (assertions/verifications)
+Then('I should be successfully logged in', async function () {})
+
+Then('I should see the dashboard', async function () {})
+
+Then('I should see an error message', async function () {})
+
+Then('I should see validation error messages', async function () {})
+
+Then('I should remain on the login page', async function () {})
+
+
