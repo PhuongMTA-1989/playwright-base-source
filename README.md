@@ -1,182 +1,331 @@
-# Playwright Automation with TypeScript
+# Playwright Automation Framework
 
-## Overview
-This repository contains a Playwright automation project using TypeScript. It includes a basic setup for running tests, with configurations for different environments and a sample test case.
+A modern, scalable Playwright automation testing framework
 
-## Getting Started
+## 🎯 Features
+
+
+## 📁 Project Structure
+
+```
+src/
+├── config/              # Configuration management
+│   ├── environment.config.ts
+│   └── constants.ts
+├── core/                # Framework core components
+│   ├── base/BasePage.ts
+│   └── actions/
+│       ├── ElementActions.ts
+│       └── WaitActions.ts
+├── pages/              # Page Object Models
+│   ├── LoginPage.ts
+│   └── SignupPage.ts
+├── services/           # Business logic services
+│   ├── AuthService.ts
+│   └── DataGeneratorService.ts
+├── fixtures/           # Test fixtures
+│   ├── index.ts
+│   └── auth.fixture.ts
+├── tests/              # Test suites
+│   └── auth/
+│       ├── login.spec.ts
+│       └── signup.spec.ts
+├── types/              # TypeScript type definitions
+│   └── index.ts
+└── utils/              # Utility functions
+    ├── Logger.ts
+    └── StorageHelper.ts
+```
+
+## 🚀 Getting Started
+
 ### Prerequisites
-- Node.js (v14 or later)
-- npm
-- TypeScript
+
+- **Node.js** (v20 or later)
+- **npm**
 
 ### Installation
-1. Clone the repository:
+
+1. **Clone or navigate to the project directory:**
 ```bash
-git clone https://github.com/your-username/playwright-automation-ts.git
+cd high-performer-automation-test
 ```
-1. Navigate to the project directory:
-```bash
-cd playwright-automation-ts
-```
-1. Install the dependencies:
+
+2. **Install dependencies:**
 ```bash
 npm install
 ```
 
-## Run test with Playwright
+3. **Install Playwright browsers:**
 ```bash
-npm run test
+npm run install:chromium
+# or install all browsers
+npm run install:browsers
+```
+Read more: [https://playwright.dev/docs/browsers](https://playwright.dev/docs/browsers)
+
+## 🧪 Running Tests
+
+### Run All Tests
+```bash
+npm test
 ```
 
-## Run test with Cucumber
+### Run Specific Test Suite
 ```bash
-# Default headless mode (fastest)
-npm run test
+# Auth tests only
+npm run test:auth
 
-# UI mode for debugging
+# Login tests only 
+npm run test:login
+
+# Signup tests only
+npm run test:signup
+
+# Run specific test
+# Option 1: Using grep pattern (test name)
+npm test -- --grep "should signup successfully with valid credentials"
+# Option 2: Using grep with partial match
+npm test -- --grep "signup successfully"
+```
+
+### Run Tests in Headed Mode
+```bash
+npm run test:headed
+```
+
+### Run Tests with Debug Mode
+```bash
 npm run test:debug
-
-# Run specific test categories
-npm run test:smoke      # Smoke tests only
-npm run test:positive   # Positive scenarios
-npm run test:negative   # Negative scenarios
-
-# Run with custom tags
-npm run test:init && HEADLESS=false npm run cucumber -- --tags "@signup"
-npm run test:init && HEADLESS=false npm run cucumber -- --tags "@order-flow"
-npm run cucumber -- --tags "@signup"
-npm run cucumber:headless -- --tags "@positive and @smoke"
-npm run cucumber:headless -- --tags "@login" --fail-fast
 ```
-## run test e2e with playwright
+
+### Run Tests with UI Mode
 ```bash
-npx playwright test --ui
-npx playwright test tests/ui/e2e/main-flow-order.spec.ts
-npx playwright test tests/ui/e2e/main-flow-order.spec.ts --headed
-npx playwright test tests/ui/e2e/main-flow-order.spec.ts --debug
-
-npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts
-npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts --headed
-npx playwright test tests/ui/e2e/main-flow-order-v2.spec.ts --debug
+npm run test:ui
 ```
 
-## CI/CD Pipeline
+### Run Tests in Specific Browser
+```bash
+npm run test:chromium
+npm run test:firefox
+npm run test:webkit
+```
 
-This project includes a comprehensive CI/CD pipeline using GitHub Actions:
+### Run Tests for CI/CD
+```bash
+npm run test:ci
+```
 
-### 🚀 **Workflows**
-
-1. **Main CI Pipeline** (`.github/workflows/ci.yml`)
-   - Runs on push to `main`/`develop` and pull requests
-   - Tests on multiple Node.js versions (18.x, 20.x)
-   - Supports manual trigger with custom test tags
-   - Uploads test artifacts and screenshots
-   - Deploys test reports to GitHub Pages
-
-2. **PR Checks** (`.github/workflows/pr-checks.yml`)
-   - Quick validation for pull requests
-   - Runs smoke tests only
-   - Security scanning with npm audit
-
-3. **Release Pipeline** (`.github/workflows/release.yml`)
-   - Triggered on version tags or manual dispatch
-   - Full test suite execution
-   - Automated release creation with test reports
-
-### 🏃‍♂️ **Trigger Types**
-
-| Event | Tests Run | Environment |
-|-------|-----------|-------------|
-| Push to `main`/`develop` | All tests | Staging |
-| Pull Request | Smoke tests (`@smoke`) | Staging |
-| Manual Trigger | Custom tags | Configurable |
-| Release Tag | All tests | Production |
-
-### 📊 **Test Reports**
-
-- Test results are automatically uploaded as workflow artifacts
-- Failed test screenshots are preserved for debugging
-- HTML reports available as downloadable artifacts from workflow runs
-- PR comments include test summary with direct links to artifacts
-
-**For Private Repositories:**
-- Reports are archived as workflow artifacts (30-day retention)
-- Download from: Actions → Workflow Run → Artifacts section
-- Alternative deployment options available in `docs/deployment-alternatives.md`
-
-**For Public Repositories or GitHub Pro/Team/Enterprise:**
-- Can enable GitHub Pages deployment (see deployment alternatives)
-
-### 🔧 **Setup Instructions**
-
-#### **Option A: Basic Artifact Storage** (Current Default)
-- Reports automatically archived as workflow artifacts
-- Download from Actions → Workflow Run → Artifacts
-- Works for all repository types
-
-#### **Option B: AWS S3 Deployment** ⭐ **Recommended for Private Repos**
-1. **Quick Setup:**
-   ```bash
-   npm run setup:s3
-   ```
-   Interactive script handles everything automatically!
-
-2. **Manual Setup:**
-   - Detailed guide: [`docs/S3-DEPLOYMENT.md`](docs/S3-DEPLOYMENT.md)
-
-3. **Switch to S3 Workflow:**
-   ```bash
-   mv .github/workflows/ci.yml .github/workflows/ci-backup.yml
-   mv .github/workflows/ci-s3.yml .github/workflows/ci.yml
-   ```
-
-#### **Option C: GitHub Pages** (Public repos or GitHub Pro+)
-1. **Enable GitHub Pages:**
-   - Go to Repository Settings → Pages
-   - Set source to "GitHub Actions"
-   - Uncomment GitHub Pages deployment in workflow
-
-**General Configuration:**
-1. **Configure Repository Variables (Optional):**
-   ```bash
-   # Add as repository variables if different environments needed
-   BASE_URL=https://your-app-url.com
-   ```
-
-2. **Branch Protection Rules:**
-   - Require PR reviews
-   - Require status checks to pass
-   - Include "Run Playwright + Cucumber Tests" in required checks
-
-### 🏷️ **Manual Test Execution**
-
-You can manually trigger tests with specific parameters:
-
-1. Go to **Actions** → **CI/CD Pipeline**
-2. Click **Run workflow**
-3. Specify:
-   - Test tags (e.g., `@smoke`, `@positive and @login`)
-   - Environment (`staging` or `production`)
-
-### 📈 **Monitoring**
-
-- **Dependabot**: Automated dependency updates
-- **Security**: npm audit on every PR
-- **Quality**: Multi-version Node.js testing
-- **Artifacts**: 7-day retention for test results
-
-### 🎯 **Best Practices Implemented**
-
-- ✅ Fail-fast strategy for quick feedback
-- ✅ Parallel execution across Node.js versions
-- ✅ Conditional test execution based on trigger
-- ✅ Comprehensive artifact collection
-- ✅ Automated deployment of reports
-- ✅ Security scanning integration
-
-
+## 📊 View Test Reports
 
 ```bash
-npm run cucumber -- --tags "@order-flow"
-npm run cucumber -- --tags "@complete-flow"
+npm run report
 ```
+
+## Code gen
+
+```bash
+npx playwright codegen https://dummy-demo-njndex.web.app
+npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/generated.spec.ts
+
+```
+## 🛠️ Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm test` | Run all tests |
+| `npm run test:headed` | Run tests with browser UI visible |
+| `npm run test:debug` | Run tests in debug mode |
+| `npm run test:ui` | Run tests with Playwright UI mode |
+| `npm run test:auth` | Run authentication tests only |
+| `npm run test:login` | Run login tests only |
+| `npm run test:signup` | Run signup tests only |
+| `npm run test:chromium` | Run tests in Chromium only |
+| `npm run test:firefox` | Run tests in Firefox only |
+| `npm run test:webkit` | Run tests in WebKit only |
+| `npm run test:ci` | Run tests with CI/CD reporters |
+| `npm run report` | Open HTML test report |
+| `npm run install:browsers` | Install all Playwright browsers |
+| `npm run install:chromium` | Install Chromium only |
+| `npm run clean` | Clean test results and reports |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run format` | Format code with Prettier |
+| `npm run format:check` | Check code formatting |
+
+## 📝 Writing Tests
+
+### Basic Test Example
+
+```typescript
+import { test, expect } from '../../fixtures'
+import { logger } from '../../utils/Logger'
+
+test('my first test', async ({ loginPage, testUser }) => {
+  logger.step('Navigate to login page')
+  await loginPage.navigateToPage()
+  
+  logger.step('Fill login form')
+  await loginPage.fillLoginForm(testUser.email, testUser.password)
+  
+  logger.step('Submit login')
+  await loginPage.submitLogin()
+  
+  logger.step('Verify login success')
+  await loginPage.waitForLoginSuccess()
+})
+```
+
+### Using Fixtures
+
+```typescript
+import { test, expect } from '../../fixtures'
+
+test('login test', async ({ 
+  loginPage,      // LoginPage instance
+  authService,    // AuthService instance
+  testUser,       // Auto-generated user credentials
+}) => {
+  // Your test code here
+})
+```
+
+### Using Pre-Authenticated Session
+
+```typescript
+import { test, expect } from '../../fixtures'
+
+test('protected page test', async ({ authenticatedPage, authService }) => {
+  // User is already logged in
+  await authenticatedPage.goto('/dashboard')
+  
+  // Verify authentication
+  const isAuth = await authService.verifyAuthentication()
+  expect(isAuth).toBeTruthy()
+})
+```
+
+## 🔧 Configuration
+
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+# Environment (local, staging, production)
+TEST_ENV=staging
+
+# Base URL
+BASE_URL=https://dummy-demo-njndex.web.app
+
+# Logging Level (DEBUG, INFO, WARN, ERROR)
+LOG_LEVEL=INFO
+```
+
+### Playwright Configuration
+
+The framework uses `playwright.config.ts` for Playwright-specific settings. Key configurations:
+
+- **Test directory**: `src/tests`
+- **Browsers**: Chrome, Firefox, Safari
+- **Retries**: Configurable per environment
+- **Workers**: Parallel test execution
+- **Reports**: HTML, JSON, JUnit
+
+## 📚 Documentation
+
+For detailed documentation, check these files:
+
+- **[OVERVIEW.md](docs/overview.md)** - Overview of the project
+
+## 🎓 Key Concepts
+
+### Page Object Model (POM)
+Pages are organized as classes that encapsulate page elements and actions:
+```typescript
+export class LoginPage extends BasePage {
+  async login(email: string, password: string): Promise<void> {
+    await this.fillLoginForm(email, password)
+    await this.submitLogin()
+  }
+}
+```
+
+### Service Layer
+Business logic is separated into services:
+```typescript
+export class AuthService {
+  async login(credentials: LoginCredentials): Promise<AuthState> {
+    // Complete login workflow
+  }
+}
+```
+
+### Fixtures
+Automatic setup and dependency injection:
+```typescript
+test('example', async ({ loginPage, authService, testUser }) => {
+  // All dependencies are automatically initialized
+})
+```
+
+## 🔍 Type Safety
+
+The framework provides complete type definitions:
+- User credentials and profiles
+- Authentication state
+- Test data structures
+- Page load states
+- Configuration interfaces
+
+## 📦 Dependencies
+
+### Production Dependencies
+- `dotenv` - Environment variable management
+
+### Development Dependencies
+- `@playwright/test` - Playwright testing framework
+- `@types/node` - Node.js type definitions
+- `typescript` - TypeScript compiler
+- `ts-node` - TypeScript execution
+- `prettier` - Code formatting
+
+## 🤝 Contributing
+
+When contributing:
+1. Follow existing code structure
+2. Add appropriate tests
+3. Update documentation
+4. Use meaningful commit messages
+
+## 📄 License
+
+MIT License
+
+## 🆘 Troubleshooting
+
+### Tests failing to run?
+```bash
+# Reinstall dependencies
+npm install
+
+# Install browsers
+npm run install:browsers
+
+# Check TypeScript
+npm run typecheck
+```
+
+### Browser not found?
+```bash
+npm run install:chromium
+```
+
+### Type errors?
+```bash
+npm run typecheck
+```
+
+## 📞 Support
+
+For help:
+1. Contact CTO XinhND

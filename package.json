@@ -1,30 +1,38 @@
 {
-  "name": "playwright-automation-ts-v2",
-  "version": "1.0.0",
+  "name": "playwright-automation-framework",
+  "version": "2.0.0",
   "main": "index.js",
+  "description": "Modern Playwright automation framework with SOLID principles",
   "scripts": {
-    "cucumber": "cucumber-js --config config/cucumber.js",
-    "cucumber:headless": "HEADLESS=true cucumber-js --config config/cucumber.js",
-    "cucumber:headed": "HEADLESS=false cucumber-js --config config/cucumber.js",
-    "test": "npm run cucumber:headless",
-    "test:debug": "npm run cucumber:headed",
-    "test:smoke": "npm run cucumber:headless -- --tags '@smoke'",
-    "test:positive": "npm run cucumber:headless -- --tags '@positive'",
-    "test:negative": "npm run cucumber:headless -- --tags '@negative'",
-    "test:ci": "npm run cucumber:headless",
-    "test:e2e": "npx playwright test",
-    "lint": "echo 'Add linting tool like ESLint here'",
-    "format": "echo 'Add formatting tool like Prettier here'",
-    "playwright:install": "npx playwright install --with-deps chromium",
-    "validate:ci": "chmod +x scripts/validate-ci.sh && ./scripts/validate-ci.sh",
-    "setup:s3": "chmod +x scripts/setup-s3.sh && ./scripts/setup-s3.sh",
-    "clean:tmp": "chmod +x scripts/clean-tmp-data.sh && ./scripts/clean-tmp-data.sh",
-    "test:init": "mkdir -p tests/step-definitions/playwright/.auth && echo '{}' > tests/step-definitions/playwright/.auth/user.json"
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:auth": "playwright test src/tests/auth",
+    "test:login": "playwright test src/tests/auth/login.spec.ts",
+    "test:signup": "playwright test src/tests/auth/signup.spec.ts",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:ci": "playwright test --reporter=html,junit",
+    "report": "playwright show-report test-results/html-report",
+    "install:browsers": "playwright install --with-deps",
+    "install:chromium": "playwright install --with-deps chromium",
+    "clean": "rm -rf test-results playwright-report .auth screenshots",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\""
   },
-  "keywords": [],
+  "keywords": [
+    "playwright",
+    "automation",
+    "testing",
+    "typescript",
+    "e2e",
+    "solid"
+  ],
   "author": "",
-  "license": "ISC",
-  "description": "",
+  "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.53.1",
     "@types/node": "^24.0.4",
@@ -33,7 +41,6 @@
     "tsconfig-paths": "^4.2.0"
   },
   "dependencies": {
-    "@cucumber/cucumber": "^11.3.0",
     "dotenv": "^17.0.0"
   }
 }

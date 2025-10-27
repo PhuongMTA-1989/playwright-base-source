@@ -15,30 +15,24 @@
         "declaration": false,
         "outDir": "./dist",
         "rootDir": "./",
-        "baseUrl": "./",
+        "baseUrl": "./src",
         "paths": {
-            "@/*": ["./*"],
-            "@/tests/*": ["./tests/*"],
-            "@/utils/*": ["./utils/*"],
-            "@/data/*": ["./data/*"],
-            "@/config/*": ["./config/*"],
-            "@/pages/*": ["./tests/pages/*"],
-            "@/fixtures/*": ["./tests/fixtures/*"],
-            "@/step-definitions/*": ["./tests/step-definitions/*"],
-            "@/features/*": ["./tests/features/*"]
+            "@/*": ["./src/*"],
+            "@/config/*": ["./src/config/*"],
+            "@/core/*": ["./src/core/*"],
+            "@/pages/*": ["./src/pages/*"],
+            "@/services/*": ["./src/services/*"],
+            "@/fixtures/*": ["./src/fixtures/*"],
+            "@/utils/*": ["./src/utils/*"],
+            "@/types/*": ["./src/types/*"]
         },
         "types": [
             "node",
-            "@playwright/test",
-            "@cucumber/cucumber"
+            "@playwright/test"
         ]
     },
     "include": [
-        "tests/**/*",
-        "tests/fixtures/**/*",
-        "utils/**/*",
-        "data/**/*",
-        "config/**/*"
+        "src/**/*"
     ],
     "exclude": [
         "node_modules",
