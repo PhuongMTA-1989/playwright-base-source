@@ -27,15 +27,15 @@ export class SignupPage extends BasePage {
     super(page)
 
     // Initialize locators
-    this.nameInput = this.page.getByRole('textbox', { name: 'Name *', exact: true })
-    this.emailInput = this.page.getByRole('textbox', { name: 'Email *', exact: true })
-    this.passwordInput = this.page.getByRole('textbox', { name: 'Password *', exact: true })
-    this.confirmPasswordInput = this.page.getByRole('textbox', {
-      name: 'Confirm Password *',
-      exact: true,
-    })
+    this.nameInput = this.page.getByPlaceholder('Enter your name')
+    this.emailInput = this.page.getByPlaceholder('Enter your email')
+    this.passwordInput = this.page.getByPlaceholder('Enter your password')
+    this.confirmPasswordInput = this.page.getByPlaceholder('Confirm your password')
     this.signupButton = this.page.getByRole('button', { name: 'Sign up', exact: true })
-    this.errorMessage = this.page.locator('[data-testid="form-error"]')
+    this.errorMessage = this.page
+      .locator('form p')
+      .filter({ hasText: /Invalid|must contain/i })
+      .first()
     // Initialize actions
     this.elementActions = new ElementActions(page)
     this.waitActions = new WaitActions(page)
