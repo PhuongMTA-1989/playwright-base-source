@@ -14,21 +14,13 @@ import { logger } from '../utils/Logger'
 export class SignupPage extends BasePage {
   // Locators
   // Locators@Layouts
-  private readonly signInMenuButton: Locator
-  private readonly userDropdown: Locator
-  private readonly logoutButton: Locator
-  private readonly myAccountButton: Locator
   // Layouts@form
   private readonly nameInput: Locator
   private readonly emailInput: Locator
   private readonly passwordInput: Locator
   private readonly confirmPasswordInput: Locator
   private readonly signupButton: Locator
-  private readonly signInButton: Locator
-  private readonly googleSignInButton: Locator
-  private readonly signInLink: Locator
   private readonly errorMessage: Locator
-  private readonly profileSection: Locator
 
   // Actions
   private readonly elementActions: ElementActions
@@ -38,10 +30,6 @@ export class SignupPage extends BasePage {
     super(page)
 
     // Initialize locators
-    this.signInMenuButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, {
-      name: 'Sign in',
-      exact: true,
-    })
     this.nameInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, { name: 'Name *' })
     this.emailInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, { name: 'Email *' })
     this.passwordInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, {
@@ -53,19 +41,7 @@ export class SignupPage extends BasePage {
       exact: true,
     })
     this.signupButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Sign up' })
-    this.signInButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Login' })
-    this.googleSignInButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, {
-      name: 'Sign in with Google',
-    })
-    this.signInLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: 'Login here' })
-
     this.errorMessage = this.page.locator('[data-testid="form-error"]')
-    this.profileSection = this.page
-      .locator(SELECTORS.DATA_TESTID.PROFILE_SECTION)
-      .or(this.page.locator('text=Profile'))
-    this.userDropdown = this.page.getByTestId('user-dropdown-button')
-    this.logoutButton = this.page.getByRole('menuitem', { name: 'Logout' })
-    this.myAccountButton = this.page.getByRole('button', { name: 'My Account' })
     // Initialize actions
     this.elementActions = new ElementActions(page)
     this.waitActions = new WaitActions(page)
@@ -76,26 +52,8 @@ export class SignupPage extends BasePage {
    * Step1: goto()
    */
   async goto(): Promise<void> {
-    await this.navigateToHomepage()
-    await this.clickSignInButton()
-    await this.clickSignUpLink()
-    await this.waitForPageToLoad()
-  }
-
-  /**
-   * Navigate to signup page
-   */
-  async navigateToPage(): Promise<void> {
     await this.navigateTo(ROUTES.SIGNUP)
     await this.waitForPageToLoad()
-  }
-
-  /**
-   * Navigate to homepage
-   */
-  async navigateToHomepage(): Promise<void> {
-    await this.navigateTo(ROUTES.HOME)
-    await this.waitForPageLoad()
   }
 
   /**
@@ -126,38 +84,6 @@ export class SignupPage extends BasePage {
     await this.elementActions.fill(this.emailInput, email)
     await this.elementActions.fill(this.passwordInput, password)
     await this.elementActions.fill(this.confirmPasswordInput, confirmPassword || password)
-  }
-
-  /**
-   * Enter name
-   * @param name - User name
-   */
-  async enterName(name: string): Promise<void> {
-    await this.elementActions.fill(this.nameInput, name)
-  }
-
-  /**
-   * Enter email
-   * @param email - User email
-   */
-  async enterEmail(email: string): Promise<void> {
-    await this.elementActions.fill(this.emailInput, email)
-  }
-
-  /**
-   * Enter password
-   * @param password - User password
-   */
-  async enterPassword(password: string): Promise<void> {
-    await this.elementActions.fill(this.passwordInput, password)
-  }
-
-  /**
-   * Enter confirm password
-   * @param confirmPassword - Confirm password
-   */
-  async enterConfirmPassword(confirmPassword: string): Promise<void> {
-    await this.elementActions.fill(this.confirmPasswordInput, confirmPassword)
   }
 
   /**
@@ -207,13 +133,6 @@ export class SignupPage extends BasePage {
   ): Promise<void> {
     await this.fillSignupForm(name, email, password, confirmPassword)
     await this.submitSignup()
-  }
-
-  /**
-   * Click Google sign in button
-   */
-  async clickGoogleSignInButton(): Promise<void> {
-    await this.elementActions.click(this.googleSignInButton)
   }
 
   /**
@@ -411,37 +330,7 @@ export class SignupPage extends BasePage {
     return null
   }
 
-  /**
-   * Click sign in link
-   */
-  async clickSignInLink(): Promise<void> {
-    if (await this.elementActions.isVisible(this.signInLink)) {
-      await this.elementActions.click(this.signInLink)
-    }
-  }
-
-  /**
-   * Click sign in button (on homepage)
-   */
-  async clickSignInMenu(): Promise<void> {
-    await this.elementActions.click(this.signInMenuButton)
-  }
-
-  /**
-   * Click sign in button (on homepage)
-   */
-  async gotoAccountPage(): Promise<void> {
-    await this.elementActions.click(this.userDropdown)
-    await this.elementActions.click(this.myAccountButton)
-  }
-
-  /**
-   * Click sign in button (on homepage)
-   */
-  async clickSignInButton(): Promise<void> {
-    await this.elementActions.click(this.signInMenuButton)
-    await this.elementActions.click(this.signInButton)
-  }
+  // Signup-only page object. Sign-in related actions were removed by design.
 
   /**
    * Click sign up link
@@ -450,59 +339,6 @@ export class SignupPage extends BasePage {
     const signupLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: /sign up/i })
     await this.elementActions.click(signupLink)
   }
-
-  /**
-   * Logout
-   */
-  async logout(): Promise<void> {
-    await this.elementActions.click(this.userDropdown)
-    await this.elementActions.click(this.logoutButton)
-  }
-
-  /**
-   * Fill login form (for login after signup)
-   * @param email - User email
-   * @param password - User password
-   */
-  async fillLoginForm(email: string, password: string): Promise<void> {
-    await this.elementActions.fill(this.emailInput, email)
-    await this.elementActions.fill(this.passwordInput, password)
-  }
-
-  /**
-   * Click login button
-   */
-  async clickLoginButton(): Promise<void> {
-    const loginButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: /login/i })
-    await this.elementActions.click(loginButton)
-  }
-
-  /**
-   * Check if successfully logged in
-   */
-  async isSuccessfullyLoggedIn(): Promise<boolean> {
-    await this.page.waitForTimeout(2000)
-
-    const currentUrl = this.getCurrentUrl()
-    if (currentUrl.includes('/login') || currentUrl.includes('/signup')) {
-      return false
-    }
-
-    const dashboardElements = [
-      this.page.locator('text=Dummy Features'),
-      this.page.locator('text=Profile'),
-      this.page.locator('text=Welcome'),
-      this.page.locator(SELECTORS.DATA_TESTID.DASHBOARD),
-    ]
-
-    for (const element of dashboardElements) {
-      if (await element.isVisible({ timeout: TIMEOUTS.SHORT })) {
-        return true
-      }
-    }
-    return false
-  }
-
   /**
    * Get error message text
    */
