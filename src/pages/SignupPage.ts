@@ -12,9 +12,6 @@ import { ROUTES, SELECTORS, TIMEOUTS } from '../config/constants'
 import { logger } from '../utils/Logger'
 
 export class SignupPage extends BasePage {
-  // Locators
-  // Locators@Layouts
-  // Layouts@form
   private readonly nameInput: Locator
   private readonly emailInput: Locator
   private readonly passwordInput: Locator
@@ -30,17 +27,11 @@ export class SignupPage extends BasePage {
     super(page)
 
     // Initialize locators
-    this.nameInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, { name: 'Name *' })
-    this.emailInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, { name: 'Email *' })
-    this.passwordInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, {
-      name: 'Password *',
-      exact: true,
-    })
-    this.confirmPasswordInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, {
-      name: 'Confirm Password *',
-      exact: true,
-    })
-    this.signupButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Sign up' })
+    this.nameInput = this.page.getByRole('textbox', { name: 'Name *', exact: true })
+    this.emailInput = this.page.getByRole('textbox', { name: 'Email *', exact: true })
+    this.passwordInput = this.page.getByRole('textbox', { name: 'Password *', exact: true })
+    this.confirmPasswordInput = this.page.getByRole('textbox', { name: 'Confirm Password *', exact: true })
+    this.signupButton = this.page.getByRole('button', { name: 'Sign up', exact: true })
     this.errorMessage = this.page.locator('[data-testid="form-error"]')
     // Initialize actions
     this.elementActions = new ElementActions(page)
@@ -140,7 +131,7 @@ export class SignupPage extends BasePage {
    */
   async waitForSignupSuccess(): Promise<void> {
     // Wait for the button to show "Signing up..." state (if visible)
-    const signingUpButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: /signing up/i })
+    const signingUpButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Signing up...', exact: true })
 
     try {
       // Check if "Signing up..." button appears
@@ -165,9 +156,8 @@ export class SignupPage extends BasePage {
   async isSuccessfullySignedUp(): Promise<boolean> {
     // await page.getByRole('heading', { name: 'My Profile' }).click();
     const profileElements = [
-      // this.page.getByRole('heading', { name: 'My Profile', exact: true }),
       this.page.getByRole('heading', { name: 'Personal Information', exact: true }),
-      // this.page.locator(SELECTORS.DATA_TESTID.PROFILE_SECTION),
+      this.page.locator(SELECTORS.DATA_TESTID.PROFILE_SECTION),
     ]
 
     for (const element of profileElements) {
@@ -185,11 +175,9 @@ export class SignupPage extends BasePage {
    */
   async isProfileInformationDisplayed(): Promise<boolean> {
     const profileElements = [
-      this.page.getByRole('heading', { name: 'My Profile' }),
-      this.page.getByRole('heading', { name: 'Personal Information' }),
-      this.page.getByRole('heading', { name: 'Profile Picture' }),
-      this.page.locator('text=Welcome').first(),
-      this.page.locator('text=Account').first(),
+      this.page.getByRole('heading', { name: 'My Profile', exact: true }),
+      this.page.getByRole('heading', { name: 'Personal Information', exact: true }),
+      this.page.getByRole('heading', { name: 'Profile Picture', exact: true }),
       this.page.locator(SELECTORS.DATA_TESTID.USER_INFO),
     ]
 
@@ -219,15 +207,11 @@ export class SignupPage extends BasePage {
 
       // Try to find input fields with name and email
       const nameInputSelectors = [
-        this.page.locator('input[name="name"]'),
-        this.page.locator('input[placeholder*="name" i]'),
-        this.page.getByLabel(/name/i),
+        this.page.getByLabel('Name', { exact: true }),
       ]
 
       const emailInputSelectors = [
-        this.page.locator('input[name="email"]'),
-        this.page.locator('input[type="email"]'),
-        this.page.getByLabel(/email/i),
+        this.page.getByLabel('Email', { exact: true }),
       ]
 
       let nameMatches = false
@@ -291,9 +275,7 @@ export class SignupPage extends BasePage {
    */
   async getProfileName(): Promise<string | null> {
     const nameSelectors = [
-      this.page.locator('input[name="name"]'),
-      this.page.locator('input[placeholder*="name" i]'),
-      this.page.getByLabel(/name/i),
+      this.page.getByLabel('Name', { exact: true }),
     ]
 
     for (const selector of nameSelectors) {
@@ -313,9 +295,7 @@ export class SignupPage extends BasePage {
    */
   async getProfileEmail(): Promise<string | null> {
     const emailSelectors = [
-      this.page.locator('input[name="email"]'),
-      this.page.locator('input[type="email"]'),
-      this.page.getByLabel(/email/i),
+      this.page.getByLabel('Email', { exact: true }),
     ]
 
     for (const selector of emailSelectors) {
@@ -336,7 +316,7 @@ export class SignupPage extends BasePage {
    * Click sign up link
    */
   async clickSignUpLink(): Promise<void> {
-    const signupLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: /sign up/i })
+    const signupLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: 'Sign up', exact: true })
     await this.elementActions.click(signupLink)
   }
   /**
