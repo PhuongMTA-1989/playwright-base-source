@@ -27,10 +27,10 @@ export class SignupPage extends BasePage {
     super(page)
 
     // Initialize locators
-    this.nameInput = this.page.getByPlaceholder('Enter your name')
-    this.emailInput = this.page.getByPlaceholder('Enter your email')
-    this.passwordInput = this.page.getByPlaceholder('Enter your password')
-    this.confirmPasswordInput = this.page.getByPlaceholder('Confirm your password')
+    this.nameInput = this.page.getByLabel(/^Name\b/)
+    this.emailInput = this.page.getByLabel(/^Email\b/)
+    this.passwordInput = this.page.getByLabel(/^Password\b/)
+    this.confirmPasswordInput = this.page.getByLabel(/^Confirm Password\b/)
     this.signupButton = this.page.getByRole('button', { name: 'Sign up', exact: true })
     this.errorMessage = this.page
       .locator('form p')
