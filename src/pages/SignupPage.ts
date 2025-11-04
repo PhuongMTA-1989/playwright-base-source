@@ -30,7 +30,10 @@ export class SignupPage extends BasePage {
     this.nameInput = this.page.getByRole('textbox', { name: 'Name *', exact: true })
     this.emailInput = this.page.getByRole('textbox', { name: 'Email *', exact: true })
     this.passwordInput = this.page.getByRole('textbox', { name: 'Password *', exact: true })
-    this.confirmPasswordInput = this.page.getByRole('textbox', { name: 'Confirm Password *', exact: true })
+    this.confirmPasswordInput = this.page.getByRole('textbox', {
+      name: 'Confirm Password *',
+      exact: true,
+    })
     this.signupButton = this.page.getByRole('button', { name: 'Sign up', exact: true })
     this.errorMessage = this.page.locator('[data-testid="form-error"]')
     // Initialize actions
@@ -131,7 +134,10 @@ export class SignupPage extends BasePage {
    */
   async waitForSignupSuccess(): Promise<void> {
     // Wait for the button to show "Signing up..." state (if visible)
-    const signingUpButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Signing up...', exact: true })
+    const signingUpButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, {
+      name: 'Signing up...',
+      exact: true,
+    })
 
     try {
       // Check if "Signing up..." button appears
@@ -206,13 +212,9 @@ export class SignupPage extends BasePage {
       await this.page.waitForTimeout(1000)
 
       // Try to find input fields with name and email
-      const nameInputSelectors = [
-        this.page.getByLabel('Name', { exact: true }),
-      ]
+      const nameInputSelectors = [this.page.getByLabel('Name', { exact: true })]
 
-      const emailInputSelectors = [
-        this.page.getByLabel('Email', { exact: true }),
-      ]
+      const emailInputSelectors = [this.page.getByLabel('Email', { exact: true })]
 
       let nameMatches = false
       let emailMatches = false
@@ -274,9 +276,7 @@ export class SignupPage extends BasePage {
    * Get displayed profile name
    */
   async getProfileName(): Promise<string | null> {
-    const nameSelectors = [
-      this.page.getByLabel('Name', { exact: true }),
-    ]
+    const nameSelectors = [this.page.getByLabel('Name', { exact: true })]
 
     for (const selector of nameSelectors) {
       try {
@@ -294,9 +294,7 @@ export class SignupPage extends BasePage {
    * Get displayed profile email
    */
   async getProfileEmail(): Promise<string | null> {
-    const emailSelectors = [
-      this.page.getByLabel('Email', { exact: true }),
-    ]
+    const emailSelectors = [this.page.getByLabel('Email', { exact: true })]
 
     for (const selector of emailSelectors) {
       try {
