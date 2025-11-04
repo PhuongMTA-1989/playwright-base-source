@@ -85,6 +85,7 @@ npm run test:signup
 # Run specific test
 # Option 1: Using grep pattern (test name)
 npm test -- --grep "should signup successfully with valid credentials"
+npm test -- --grep "should show error with invalid email format"
 # Option 2: Using grep with partial match
 npm test -- --grep "signup successfully"
 ```

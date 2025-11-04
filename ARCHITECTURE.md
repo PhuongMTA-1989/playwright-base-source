@@ -2,7 +2,7 @@
 
 ## 🏛️ Overview
 
-This Playwright automation framework follows a **layered architecture** with **SOLID principles**, promoting maintainability, scalability, and testability.
+This Playwright automation framework
 
 ## 📐 Architecture Layers
 

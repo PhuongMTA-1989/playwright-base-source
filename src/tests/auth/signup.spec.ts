@@ -18,24 +18,17 @@ test.describe('Signup Tests', () => {
     authService,
     testUser,
   }) => {
-    logger.step('Navigate to signup page via homepage')
-    await signupPage.navigateToHomepage()
-    await signupPage.clickSignInButton()
-    await signupPage.clickSignUpLink()
+    logger.step('Step1: goto()')
+    await signupPage.goto()
 
-    logger.step('Fill signup form' + testUser.email + ' ' + testUser.password)
+    logger.step('Step2: fillSignupForm')
     await signupPage.fillSignupForm(testUser.username, testUser.email, testUser.password)
 
-    // await signupPage.takeScreenshot('signup')
-
-    logger.step('Submit signup')
-    await signupPage.submitSignup()
+    logger.step('Step3: submitForm')
+    await signupPage.submitForm()
 
     logger.step('Verify signup success')
     const isSignedUp = await signupPage.isSuccessfullySignedUp()
-
-    // screenshot
-    await signupPage.takeScreenshot('signup-success')
     expect(isSignedUp).toBeTruthy()
 
     logger.step('Verify profile information is displayed')
@@ -56,17 +49,15 @@ test.describe('Signup Tests', () => {
   })
 
   test('should show error with invalid email format', async ({ signupPage }) => {
-    logger.step('Navigate to signup page')
-    await signupPage.navigateToHomepage()
-    await signupPage.clickSignInButton()
-    await signupPage.clickSignUpLink()
+    logger.step('Step1: goto()')
+    await signupPage.goto()
 
     logger.step('Fill signup form with invalid email')
     const invalidEmail = DataGeneratorService.generateInvalidEmail()
     await signupPage.fillSignupForm('test', invalidEmail, 'password123')
 
-    logger.step('Submit signup')
-    await signupPage.submitSignup()
+    logger.step('Step3: submitForm')
+    await signupPage.submitForm()
 
     logger.step('Verify error is visible')
     const isErrorVisible = await signupPage.isErrorMessageVisible()
@@ -80,10 +71,8 @@ test.describe('Signup Tests', () => {
   })
 
   test('should show error with mismatched passwords', async ({ signupPage, testUser }) => {
-    logger.step('Navigate to signup page')
-    await signupPage.navigateToHomepage()
-    await signupPage.clickSignInButton()
-    await signupPage.clickSignUpLink()
+    logger.step('Step1: goto()')
+    await signupPage.goto()
 
     logger.step('Fill signup form with mismatched passwords')
     await signupPage.fillSignupForm(
@@ -93,8 +82,8 @@ test.describe('Signup Tests', () => {
       'differentPassword',
     )
 
-    logger.step('Submit signup')
-    await signupPage.submitSignup()
+    logger.step('Step3: submitForm')
+    await signupPage.submitForm()
 
     logger.step('Verify error is visible')
     const isErrorVisible = await signupPage.isErrorMessageVisible()
@@ -104,14 +93,12 @@ test.describe('Signup Tests', () => {
   })
 
   test('complete signup and login flow', async ({ signupPage, testUser }) => {
-    logger.step('Navigate to signup page')
-    await signupPage.navigateToHomepage()
-    await signupPage.clickSignInButton()
-    await signupPage.clickSignUpLink()
+    logger.step('Step1: goto()')
+    await signupPage.goto()
 
     logger.step('Complete signup')
     await signupPage.fillSignupForm(testUser.username, testUser.email, testUser.password)
-    await signupPage.submitSignup()
+    await signupPage.submitForm()
 
     logger.step('Verify signup success')
     const isSignedUp = await signupPage.isSuccessfullySignedUp()
@@ -122,13 +109,15 @@ test.describe('Signup Tests', () => {
     await new Promise((resolve) => setTimeout(resolve, 2000))
 
     logger.step('Login with same credentials')
-    await signupPage.clickSignInButton()
+    await signupPage.clickSignInMenu()
     await signupPage.fillLoginForm(testUser.email, testUser.password)
     await signupPage.clickLoginButton()
 
     logger.step('Verify login success')
     const isLoggedIn = await signupPage.isSuccessfullyLoggedIn()
     expect(isLoggedIn).toBeTruthy()
+
+    await signupPage.gotoAccountPage()
 
     logger.step('Verify profile displayed after login')
     const isProfileDisplayed = await signupPage.isProfileInformationDisplayed()
