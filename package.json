@@ -19,6 +19,7 @@
     "install:browsers": "playwright install --with-deps",
     "install:chromium": "playwright install --with-deps chromium",
     "clean": "rm -rf test-results playwright-report .auth screenshots",
+    "build": "tsc",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\""

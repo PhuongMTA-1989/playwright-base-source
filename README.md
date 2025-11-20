@@ -48,7 +48,7 @@ src/
 
 1. **Clone or navigate to the project directory:**
 ```bash
-cd high-performer-automation-test
+cd kz-playwright-automation-template
 ```
 
 2. **Install dependencies:**
@@ -64,7 +64,7 @@ npm run install:browsers
 ```
 Read more: [https://playwright.dev/docs/browsers](https://playwright.dev/docs/browsers)
 
-## 🧪 Running Tests
+## Running Tests
 
 ### Run All Tests
 ```bash
@@ -115,6 +115,13 @@ npm run test:webkit
 ### Run Tests for CI/CD
 ```bash
 npm run test:ci
+```
+
+### Demo
+```bash
+npx playwright test src/tests/auth/signup.spec.ts
+npx playwright test src/tests/auth/signup.spec.ts --ui
+npx playwright test src/tests/auth/signup.spec.ts --headed
 ```
 
 ## 📊 View Test Reports
@@ -210,7 +217,7 @@ test('protected page test', async ({ authenticatedPage, authService }) => {
 ### Environment Variables
 
 Create a `.env` file in the project root:
-
+ 
 ```env
 # Environment (local, staging, production)
 TEST_ENV=staging
@@ -278,17 +285,6 @@ The framework provides complete type definitions:
 - Page load states
 - Configuration interfaces
 
-## 📦 Dependencies
-
-### Production Dependencies
-- `dotenv` - Environment variable management
-
-### Development Dependencies
-- `@playwright/test` - Playwright testing framework
-- `@types/node` - Node.js type definitions
-- `typescript` - TypeScript compiler
-- `ts-node` - TypeScript execution
-- `prettier` - Code formatting
 
 ## 🤝 Contributing
 
@@ -298,9 +294,6 @@ When contributing:
 3. Update documentation
 4. Use meaningful commit messages
 
-## 📄 License
-
-MIT License
 
 ## 🆘 Troubleshooting
 

@@ -27,8 +27,11 @@ export class AuthService {
    */
   async login(credentials: LoginCredentials): Promise<AuthState> {
     try {
-      await this.loginPage.navigateToPage()
-      await this.loginPage.fillLoginForm(credentials.email, credentials.password)
+      await this.loginPage.goto()
+      await this.loginPage.fillLoginForm({
+        email: credentials.email,
+        password: credentials.password,
+      })
       await this.loginPage.submitLogin()
       await this.loginPage.waitForLoginSuccess()
 
@@ -36,7 +39,7 @@ export class AuthService {
         isAuthenticated: true,
         user: {
           email: credentials.email,
-          username: credentials.email,
+          name: credentials.email,
         },
       }
 
@@ -54,12 +57,8 @@ export class AuthService {
    */
   async signup(signupData: SignupData): Promise<AuthState> {
     try {
-      await this.signupPage.navigateToPage()
-      await this.signupPage.fillSignupForm(
-        signupData.email,
-        signupData.password,
-        signupData.confirmPassword || signupData.password,
-      )
+      await this.signupPage.goto()
+      await this.signupPage.fillSignupForm(signupData)
       await this.signupPage.submitSignup()
       await this.signupPage.waitForSignupSuccess()
 
@@ -67,7 +66,7 @@ export class AuthService {
         isAuthenticated: true,
         user: {
           email: signupData.email,
-          username: signupData.email,
+          name: signupData.email,
         },
       }
 
@@ -112,7 +111,7 @@ export class AuthService {
    */
   async quickLogin(credentials: LoginCredentials): Promise<void> {
     await this.page.goto(`${this.loginPage['baseUrl']}/login`)
-    await this.loginPage.fillLoginForm(credentials.email, credentials.password)
+    await this.loginPage.fillLoginForm(credentials)
     await this.loginPage.submitLogin()
     await this.loginPage.waitForLoginSuccess()
 
@@ -120,7 +119,7 @@ export class AuthService {
       isAuthenticated: true,
       user: {
         email: credentials.email,
-        username: credentials.email,
+        name: credentials.email,
       },
     }
   }

@@ -27,11 +27,12 @@ ls -la src/
 # Run all auth tests
 npx playwright test src/tests/auth
 
-# Run only login tests
-npx playwright test src/tests/auth/login.spec.ts
-
 # Run only signup tests
 npx playwright test src/tests/auth/signup.spec.ts
+npx playwright test src/tests/auth/signup.spec.ts --headed
+
+# Run only login tests
+npx playwright test src/tests/auth/login.spec.ts
 
 # Run in headed mode
 npx playwright test src/tests/auth --headed
@@ -51,6 +52,13 @@ ls -la test-results/artifacts/
 ```
 
 ## 📝 Write Your First Test
+
+### Code gen
+
+```bash
+npx playwright codegen https://dummy-demo-njndex.web.app
+npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/generated.spec.ts
+```
 
 ### Example 1: Simple Login Test
 

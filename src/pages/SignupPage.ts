@@ -1,44 +1,32 @@
 /**
  * Signup Page Object
  * Handles signup page interactions
- * Following Single Responsibility Principle
  */
 
 import { Locator, Page, expect } from '@playwright/test'
 import { BasePage } from '../core/base/BasePage'
-import { ElementActions } from '../core/actions/ElementActions'
-import { WaitActions } from '../core/actions/WaitActions'
-import { ROUTES, SELECTORS, TIMEOUTS } from '../config/constants'
+import { ROUTES, SELECTORS } from '../config/constants'
 import { logger } from '../utils/Logger'
 
 export class SignupPage extends BasePage {
+  // Form elements
   private readonly nameInput: Locator
   private readonly emailInput: Locator
   private readonly passwordInput: Locator
   private readonly confirmPasswordInput: Locator
   private readonly signupButton: Locator
-  private readonly errorMessage: Locator
-
-  // Actions
-  private readonly elementActions: ElementActions
-  private readonly waitActions: WaitActions
+  private readonly signupLoadingButton: Locator
 
   constructor(page: Page) {
     super(page)
 
     // Initialize locators
-    this.nameInput = this.page.getByLabel(/^Name\b/)
-    this.emailInput = this.page.getByLabel(/^Email\b/)
-    this.passwordInput = this.page.getByLabel(/^Password\b/)
-    this.confirmPasswordInput = this.page.getByLabel(/^Confirm Password\b/)
-    this.signupButton = this.page.getByRole('button', { name: 'Sign up', exact: true })
-    this.errorMessage = this.page
-      .locator('form p')
-      .filter({ hasText: /Invalid|must contain/i })
-      .first()
-    // Initialize actions
-    this.elementActions = new ElementActions(page)
-    this.waitActions = new WaitActions(page)
+    this.nameInput = this.page.getByRole('textbox', { name: 'name' })
+    this.emailInput = this.page.getByRole('textbox', { name: 'email' })
+    this.passwordInput = this.page.getByRole('textbox', { name: 'Password *', exact: true })
+    this.confirmPasswordInput = this.page.getByRole('textbox', { name: 'Confirm Password *' })
+    this.signupButton = this.page.getByRole('main').getByRole('button', { name: 'Sign up' })
+    this.signupLoadingButton = this.page.getByRole('button', { name: 'Signing up...' })
   }
 
   /**
@@ -68,16 +56,17 @@ export class SignupPage extends BasePage {
    * @param password - User password
    * @param confirmPassword - Confirm password (defaults to password)
    */
-  async fillSignupForm(
-    name: string,
-    email: string,
-    password: string,
-    confirmPassword?: string,
-  ): Promise<void> {
+  async fillSignupForm(params: {
+    name?: string
+    email?: string
+    password?: string
+    confirmPassword?: string
+  }): Promise<void> {
+    const { name = '', email = '', password = '', confirmPassword = '' } = params
     await this.elementActions.fill(this.nameInput, name)
     await this.elementActions.fill(this.emailInput, email)
     await this.elementActions.fill(this.passwordInput, password)
-    await this.elementActions.fill(this.confirmPasswordInput, confirmPassword || password)
+    await this.elementActions.fill(this.confirmPasswordInput, confirmPassword)
   }
 
   /**
@@ -119,13 +108,13 @@ export class SignupPage extends BasePage {
    * @param password - User password
    * @param confirmPassword - Confirm password
    */
-  async signup(
-    name: string,
-    email: string,
-    password: string,
-    confirmPassword?: string,
-  ): Promise<void> {
-    await this.fillSignupForm(name, email, password, confirmPassword)
+  async signup(params: {
+    name?: string
+    email?: string
+    password?: string
+    confirmPassword?: string
+  }): Promise<void> {
+    await this.fillSignupForm(params)
     await this.submitSignup()
   }
 
@@ -133,72 +122,35 @@ export class SignupPage extends BasePage {
    * Wait for successful signup
    */
   async waitForSignupSuccess(): Promise<void> {
-    // Wait for the button to show "Signing up..." state (if visible)
-    const signingUpButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, {
-      name: 'Signing up...',
-      exact: true,
-    })
-
-    try {
-      // Check if "Signing up..." button appears
-      await signingUpButton.waitFor({ state: 'visible', timeout: TIMEOUTS.SHORT })
-      logger.step('Signup button changed to "Signing up..."')
-
-      // Wait for the loading state to complete (button disappears or changes)
-      await signingUpButton.waitFor({ state: 'hidden', timeout: TIMEOUTS.LONG })
-    } catch (error) {
-      // If "Signing up..." button doesn't appear, just wait for original button to be hidden
-      logger.step('Waiting for signup button to be hidden')
-      await this.waitForHidden(this.signupButton, TIMEOUTS.LONG)
-    }
-
-    // Ensure page is ready after signup
-    await this.waitActions.waitForPageReady()
+    return this.waitForClickButtonDone(this.signupButton, this.signupLoadingButton)
   }
 
   /**
    * Check if successfully signed up
    */
   async isSuccessfullySignedUp(): Promise<boolean> {
-    // await page.getByRole('heading', { name: 'My Profile' }).click();
+    const isOnAccountPage = this.isOnPage(ROUTES.ACCOUNT)
+    if (!isOnAccountPage) return false
+
     const profileElements = [
       this.page.getByRole('heading', { name: 'Personal Information', exact: true }),
       this.page.locator(SELECTORS.DATA_TESTID.PROFILE_SECTION),
     ]
 
-    for (const element of profileElements) {
-      if (await element.isVisible({ timeout: TIMEOUTS.SHORT })) {
-        logger.step('Profile information is displayed1')
-        return true
-      }
-      logger.step('Profile information is displayed0')
-    }
-    return false
+    return this.checkElementsVisible(profileElements)
   }
 
   /**
    * Check if profile information is displayed
    */
   async isProfileInformationDisplayed(): Promise<boolean> {
-    const profileElements = [
+    const elements = [
       this.page.getByRole('heading', { name: 'My Profile', exact: true }),
       this.page.getByRole('heading', { name: 'Personal Information', exact: true }),
       this.page.getByRole('heading', { name: 'Profile Picture', exact: true }),
       this.page.locator(SELECTORS.DATA_TESTID.USER_INFO),
     ]
-
-    for (const element of profileElements) {
-      try {
-        if (await element.isVisible({ timeout: TIMEOUTS.SHORT })) {
-          logger.step(`Profile element found: ${element}`)
-          return true
-        }
-      } catch (error) {
-        // Continue to next element if this one fails
-        continue
-      }
-    }
-    return false
+    return this.checkElementsVisible(elements)
   }
 
   /**
@@ -208,134 +160,22 @@ export class SignupPage extends BasePage {
    */
   async verifyProfileData(expectedName: string, expectedEmail: string): Promise<boolean> {
     try {
-      // Wait for profile page to be visible
-      await this.page.waitForTimeout(1000)
-
-      // Try to find input fields with name and email
-      const nameInputSelectors = [this.page.getByLabel('Name', { exact: true })]
-
-      const emailInputSelectors = [this.page.getByLabel('Email', { exact: true })]
-
-      let nameMatches = false
-      let emailMatches = false
-
-      // Check name field
-      for (const selector of nameInputSelectors) {
-        try {
-          if (await selector.isVisible({ timeout: TIMEOUTS.SHORT })) {
-            const value = await selector.inputValue()
-            logger.step(`Found name field with value: ${value}`)
-            if (value === expectedName) {
-              nameMatches = true
-              break
-            }
-          }
-        } catch (error) {
-          continue
-        }
-      }
-
-      // Check email field
-      for (const selector of emailInputSelectors) {
-        try {
-          if (await selector.isVisible({ timeout: TIMEOUTS.SHORT })) {
-            const value = await selector.inputValue()
-            logger.step(`Found email field with value: ${value}`)
-            if (value === expectedEmail) {
-              emailMatches = true
-              break
-            }
-          }
-        } catch (error) {
-          continue
-        }
-      }
-
-      // Also check for displayed text (not just input fields)
-      if (!nameMatches || !emailMatches) {
-        const pageContent = await this.page.textContent('body')
-        if (pageContent?.includes(expectedName)) {
-          logger.step(`Found name "${expectedName}" in page content`)
-          nameMatches = true
-        }
-        if (pageContent?.includes(expectedEmail)) {
-          logger.step(`Found email "${expectedEmail}" in page content`)
-          emailMatches = true
-        }
-      }
-
-      logger.step(`Profile data verification - Name: ${nameMatches}, Email: ${emailMatches}`)
-      return nameMatches && emailMatches
+      await expect(this.page.locator('input[name="name"]')).toHaveValue(expectedName)
+      await expect(this.page.locator('input[name="email"]')).toHaveValue(expectedEmail)
+      return true
     } catch (error) {
       logger.step(`Error verifying profile data: ${error}`)
       return false
     }
   }
 
-  /**
-   * Get displayed profile name
-   */
-  async getProfileName(): Promise<string | null> {
-    const nameSelectors = [this.page.getByLabel('Name', { exact: true })]
-
-    for (const selector of nameSelectors) {
-      try {
-        if (await selector.isVisible({ timeout: TIMEOUTS.SHORT })) {
-          return await selector.inputValue()
-        }
-      } catch (error) {
-        continue
-      }
-    }
-    return null
-  }
-
-  /**
-   * Get displayed profile email
-   */
-  async getProfileEmail(): Promise<string | null> {
-    const emailSelectors = [this.page.getByLabel('Email', { exact: true })]
-
-    for (const selector of emailSelectors) {
-      try {
-        if (await selector.isVisible({ timeout: TIMEOUTS.SHORT })) {
-          return await selector.inputValue()
-        }
-      } catch (error) {
-        continue
-      }
-    }
-    return null
-  }
-
   // Signup-only page object. Sign-in related actions were removed by design.
-
   /**
    * Click sign up link
    */
   async clickSignUpLink(): Promise<void> {
-    const signupLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: 'Sign up', exact: true })
+    const signupLink = this.page.getByRole('link', { name: 'Sign up', exact: true })
     await this.elementActions.click(signupLink)
-  }
-  /**
-   * Get error message text
-   */
-  async getErrorMessage(): Promise<string> {
-    return await this.elementActions.getText(this.errorMessage)
-  }
-
-  /**
-   * Check if error message is visible
-   */
-  async isErrorMessageVisible(): Promise<boolean> {
-    return await this.elementActions.isVisible(this.errorMessage)
-  }
-
-  /**
-   * Assert error is visible
-   */
-  async assertErrorVisible(): Promise<void> {
-    await expect(this.errorMessage).toBeVisible()
   }
 
   /**
@@ -346,12 +186,5 @@ export class SignupPage extends BasePage {
     await this.elementActions.clear(this.emailInput)
     await this.elementActions.clear(this.passwordInput)
     await this.elementActions.clear(this.confirmPasswordInput)
-  }
-
-  /**
-   * Check if signup button is enabled
-   */
-  async isSignupButtonEnabled(): Promise<boolean> {
-    return await this.elementActions.isEnabled(this.signupButton)
   }
 }

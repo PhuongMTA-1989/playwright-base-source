@@ -1,0 +1,1 @@
+Use a smarter approach: one test for all required field errors (empty form submission), and separate tests for specific validations (mismatch, format, length).

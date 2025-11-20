@@ -12,6 +12,7 @@ export const ROUTES = {
   PRODUCTS: '/products',
   CART: '/cart',
   CHECKOUT: '/checkout',
+  ACCOUNT: '/account',
 } as const
 
 export const TIMEOUTS = {

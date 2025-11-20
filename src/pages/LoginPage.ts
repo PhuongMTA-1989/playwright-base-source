@@ -1,51 +1,43 @@
 /**
  * Login Page Object
  * Handles login page interactions
- * Following Single Responsibility Principle
  */
 
-import { Locator, Page, expect } from '@playwright/test'
+import { Locator, Page } from '@playwright/test'
 import { BasePage } from '../core/base/BasePage'
-import { ElementActions } from '../core/actions/ElementActions'
-import { WaitActions } from '../core/actions/WaitActions'
-import { ROUTES, SELECTORS, TIMEOUTS } from '../config/constants'
+import { ROUTES } from '../config/constants'
 
 export class LoginPage extends BasePage {
-  // Locators
+  // Form elements
   private readonly emailInput: Locator
   private readonly passwordInput: Locator
   private readonly loginButton: Locator
-  private readonly errorMessage: Locator
+  private readonly loginLoadingButton: Locator
   private readonly signupLink: Locator
   private readonly forgotPasswordLink: Locator
-
-  // Actions
-  private readonly elementActions: ElementActions
-  private readonly waitActions: WaitActions
+  private readonly userDropdownButton: Locator
 
   constructor(page: Page) {
     super(page)
 
     // Initialize locators
-    this.emailInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, { name: 'Email *' })
-    this.passwordInput = this.page.getByRole(SELECTORS.ROLE.TEXTBOX, {
+    this.emailInput = this.page.getByRole('textbox', { name: 'Email *' })
+    this.passwordInput = this.page.getByRole('textbox', {
       name: 'Password *',
       exact: true,
     })
-    this.loginButton = this.page.getByRole(SELECTORS.ROLE.BUTTON, { name: 'Login' })
-    this.errorMessage = this.page.locator('[aria-invalid="true"]')
-    this.signupLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: /sign up/i })
-    this.forgotPasswordLink = this.page.getByRole(SELECTORS.ROLE.LINK, { name: /forgot password/i })
-
-    // Initialize actions
-    this.elementActions = new ElementActions(page)
-    this.waitActions = new WaitActions(page)
+    this.loginButton = this.page.getByRole('button', { name: 'Login' })
+    this.loginLoadingButton = this.page.getByRole('button', { name: 'Logging in...' })
+    this.signupLink = this.page.getByRole('link', { name: /sign up/i })
+    this.forgotPasswordLink = this.page.getByRole('link', { name: /forgot password/i })
+    this.userDropdownButton = this.page.getByTestId('user-dropdown-button')
   }
 
   /**
-   * Navigate to login page
+   * Unified entry to open the signup form from the homepage
+   * Step1: goto()
    */
-  async navigateToPage(): Promise<void> {
+  async goto(): Promise<void> {
     await this.navigateTo(ROUTES.LOGIN)
     await this.waitForPageToLoad()
   }
@@ -64,24 +56,9 @@ export class LoginPage extends BasePage {
    * @param email - User email
    * @param password - User password
    */
-  async fillLoginForm(email: string, password: string): Promise<void> {
+  async fillLoginForm(params: { email?: string; password?: string }): Promise<void> {
+    const { email = '', password = '' } = params
     await this.elementActions.fill(this.emailInput, email)
-    await this.elementActions.fill(this.passwordInput, password)
-  }
-
-  /**
-   * Enter email
-   * @param email - User email
-   */
-  async enterEmail(email: string): Promise<void> {
-    await this.elementActions.fill(this.emailInput, email)
-  }
-
-  /**
-   * Enter password
-   * @param password - User password
-   */
-  async enterPassword(password: string): Promise<void> {
     await this.elementActions.fill(this.passwordInput, password)
   }
 
@@ -97,6 +74,25 @@ export class LoginPage extends BasePage {
    */
   async submitLogin(): Promise<void> {
     await this.clickLoginButton()
+
+    // Wait for button text to change to "Signing up..."
+    await this.page.waitForTimeout(500) // Small delay to ensure state change
+
+    // Wait for the signup process to complete
+    // only valid validation must wait for signup success
+    if (await this.isErrorMessageVisible()) {
+      return
+    }
+
+    await this.waitForLoginSuccess()
+  }
+
+  /**
+   * Alias for simpler test flow naming
+   * Step3: submitForm()
+   */
+  async submitForm(): Promise<void> {
+    await this.submitLogin()
   }
 
   /**
@@ -104,8 +100,9 @@ export class LoginPage extends BasePage {
    * @param email - User email
    * @param password - User password
    */
-  async login(email: string, password: string): Promise<void> {
-    await this.fillLoginForm(email, password)
+  async login(params: { email: string; password: string }): Promise<void> {
+    const { email, password } = params
+    await this.fillLoginForm({ email, password })
     await this.submitLogin()
   }
 
@@ -113,45 +110,16 @@ export class LoginPage extends BasePage {
    * Wait for successful login
    */
   async waitForLoginSuccess(): Promise<void> {
-    await this.waitForHidden(this.loginButton, TIMEOUTS.LONG)
-    await this.waitActions.waitForPageReady()
+    return this.waitForClickButtonDone(this.loginButton, this.loginLoadingButton)
   }
 
   /**
-   * Check if on login page
+   * Check if successfully signed up
    */
-  async isOnLoginPage(): Promise<boolean> {
-    return this.isOnPage(ROUTES.LOGIN) && (await this.elementActions.isVisible(this.loginButton))
-  }
+  async isSuccessfullyLoggedIn(): Promise<boolean> {
+    const elements = [this.userDropdownButton]
 
-  /**
-   * Get error message text
-   */
-  async getErrorMessage(): Promise<string> {
-    return await this.elementActions.getText(this.errorMessage)
-  }
-
-  /**
-   * Check if error is displayed
-   */
-  async isErrorDisplayed(): Promise<boolean> {
-    return await this.elementActions.isVisible(this.errorMessage)
-  }
-
-  /**
-   * Assert error is visible
-   */
-  async assertErrorVisible(): Promise<void> {
-    await expect(this.errorMessage).toBeVisible()
-  }
-
-  /**
-   * Assert error message contains text
-   * @param expectedText - Expected error text
-   */
-  async assertErrorMessageContains(expectedText: string): Promise<void> {
-    const errorText = await this.getErrorMessage()
-    expect(errorText).toContain(expectedText)
+    return this.checkElementsVisible(elements)
   }
 
   /**
@@ -178,40 +146,5 @@ export class LoginPage extends BasePage {
   async clearForm(): Promise<void> {
     await this.elementActions.clear(this.emailInput)
     await this.elementActions.clear(this.passwordInput)
-  }
-
-  /**
-   * Check if email field is visible
-   */
-  async isEmailFieldVisible(): Promise<boolean> {
-    return await this.elementActions.isVisible(this.emailInput)
-  }
-
-  /**
-   * Check if password field is visible
-   */
-  async isPasswordFieldVisible(): Promise<boolean> {
-    return await this.elementActions.isVisible(this.passwordInput)
-  }
-
-  /**
-   * Check if login button is enabled
-   */
-  async isLoginButtonEnabled(): Promise<boolean> {
-    return await this.elementActions.isEnabled(this.loginButton)
-  }
-
-  /**
-   * Get email field value
-   */
-  async getEmailValue(): Promise<string> {
-    return await this.elementActions.getValue(this.emailInput)
-  }
-
-  /**
-   * Get password field value
-   */
-  async getPasswordValue(): Promise<string> {
-    return await this.elementActions.getValue(this.passwordInput)
   }
 }

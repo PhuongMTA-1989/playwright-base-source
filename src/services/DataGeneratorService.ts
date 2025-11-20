@@ -12,15 +12,19 @@ export class DataGeneratorService {
    * Generate unique user credentials
    * @param prefix - Optional prefix for username/email
    */
-  static generateUserCredentials(prefix: string = 'user'): UserCredentials {
+  static generateUserCredentials(
+    prefix: string = 'user',
+    domain: string = 'example.com',
+  ): UserCredentials {
     const timestamp = Date.now()
     const randomSuffix = Math.floor(Math.random() * 10000)
     const uniqueId = `${timestamp}_${randomSuffix}`
 
     return {
-      username: `${prefix}_${uniqueId}`,
-      email: `${prefix}_${uniqueId}@example.com`,
+      name: `${prefix}_${uniqueId}`,
+      email: `${prefix}_${uniqueId}@${domain}`,
       password: TEST_DATA_DEFAULTS.PASSWORD,
+      confirmPassword: TEST_DATA_DEFAULTS.PASSWORD,
     }
   }
 
@@ -35,19 +39,11 @@ export class DataGeneratorService {
     const uniqueId = `${timestamp}_${randomSuffix}`
 
     return {
-      username: `${prefix}_${uniqueId}`,
+      name: `${prefix}_${uniqueId}`,
       email: `${prefix}_${uniqueId}@${domain}`,
       password: TEST_DATA_DEFAULTS.PASSWORD,
+      confirmPassword: TEST_DATA_DEFAULTS.PASSWORD,
     }
-  }
-
-  /**
-   * Generate random email
-   */
-  static generateEmail(prefix: string = 'test'): string {
-    const timestamp = Date.now()
-    const randomSuffix = Math.floor(Math.random() * 10000)
-    return `${prefix}_${timestamp}_${randomSuffix}@example.com`
   }
 
   /**
@@ -190,5 +186,54 @@ export class DataGeneratorService {
   static generateWeakPassword(): string {
     const weakPasswords = ['123', 'pass', 'abc', '111111', 'password']
     return weakPasswords[Math.floor(Math.random() * weakPasswords.length)]
+  }
+
+  /**
+   * Generate normal text up to exact length
+   * @param {string} base - base string to repeat (default "Test")
+   * @param {number} length
+   * @returns {string}
+   */
+  static generateText(base = 'Test', length = 256) {
+    return this.repeatToLength(base, length)
+  }
+
+  /**
+   * Repeat string until reaching exact length
+   * @param {string} str - base string to repeat
+   * @param {number} length - required total length
+   * @returns {string}
+   */
+  static repeatToLength(str: string, length: number) {
+    return str.repeat(Math.ceil(length / str.length)).slice(0, length)
+  }
+
+  /**
+   * Generate random email
+   */
+  static generateEmail(prefix: string = 'test'): string {
+    const timestamp = Date.now()
+    const randomSuffix = Math.floor(Math.random() * 10000)
+    return `${prefix}_${timestamp}_${randomSuffix}@example.com`
+  }
+
+  /**
+   * Generate email with specific length.
+   * Email format: {localPart}@example.com
+   * Local part is dynamically generated to match total length.
+   *
+   * @param {string} base - base text for local part
+   * @param {number} length - total email length required
+   * @returns {string}
+   */
+  static generateEmailWithLength(base = 'test', length = 256) {
+    const domain = '@example.com'
+    const domainLength = domain.length
+
+    const localPartLength = length - domainLength
+
+    const localPart = this.repeatToLength(base, localPartLength)
+
+    return `${localPart}${domain}`
   }
 }

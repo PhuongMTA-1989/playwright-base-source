@@ -4,9 +4,10 @@
  */
 
 export interface UserCredentials {
-  username: string
+  name: string
   email: string
   password: string
+  confirmPassword: string
 }
 
 export interface LoginCredentials {
@@ -21,7 +22,7 @@ export interface SignupData extends LoginCredentials {
 export interface UserProfile {
   id?: string
   email: string
-  username: string
+  name: string
   fullName?: string
   phone?: string
   address?: Address
