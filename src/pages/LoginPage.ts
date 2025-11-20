@@ -17,6 +17,8 @@ export class LoginPage extends BasePage {
   private readonly forgotPasswordLink: Locator
   private readonly userDropdownButton: Locator
 
+  private readonly logoutMenuItem: Locator
+
   constructor(page: Page) {
     super(page)
 
@@ -28,9 +30,11 @@ export class LoginPage extends BasePage {
     })
     this.loginButton = this.page.getByRole('button', { name: 'Login' })
     this.loginLoadingButton = this.page.getByRole('button', { name: 'Logging in...' })
-    this.signupLink = this.page.getByRole('link', { name: /sign up/i })
+    this.signupLink = this.page.getByRole('main').getByRole('link', { name: 'Sign up' })
+
     this.forgotPasswordLink = this.page.getByRole('link', { name: /forgot password/i })
     this.userDropdownButton = this.page.getByTestId('user-dropdown-button')
+    this.logoutMenuItem = this.page.getByRole('menuitem', { name: 'Logout' })
   }
 
   /**
@@ -146,5 +150,15 @@ export class LoginPage extends BasePage {
   async clearForm(): Promise<void> {
     await this.elementActions.clear(this.emailInput)
     await this.elementActions.clear(this.passwordInput)
+  }
+
+  /**
+   * Logout from account
+   */
+  async logout(): Promise<void> {
+    await this.elementActions.click(this.userDropdownButton)
+    await this.elementActions.click(this.logoutMenuItem)
+    // Wait for logout to complete
+    await this.page.waitForURL(/login|signup|^\/$/)
   }
 }

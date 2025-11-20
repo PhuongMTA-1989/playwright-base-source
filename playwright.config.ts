@@ -5,6 +5,7 @@
 
 import { defineConfig, devices } from '@playwright/test'
 import { env } from './src/config/environment.config'
+import { AUTH_PATHS } from './src/config/constants'
 
 export default defineConfig({
   // Test directory
@@ -54,9 +55,15 @@ export default defineConfig({
     navigationTimeout: env.timeout.navigation,
   },
 
-  // Projects for different browsers
+  // Projects for different browsers and authentication setup
   projects: [
-    // Chromium
+    // Setup project - runs authentication setup before other tests
+    {
+      name: 'setup',
+      testMatch: /setup\..*\.ts/,
+    },
+
+    // Chromium - uses authenticated state
     {
       name: 'chromium',
       use: {
@@ -67,6 +74,7 @@ export default defineConfig({
           args: ['--disable-dev-shm-usage'], // Prevent crashes on low memory
         },
       },
+      dependencies: ['setup'], // Required to avoid crash issues: file not found
     },
 
     // Firefox (uncomment to enable)
@@ -74,7 +82,9 @@ export default defineConfig({
     //   name: 'firefox',
     //   use: {
     //     ...devices['Desktop Firefox'],
+    //     storageState: path.join(process.cwd(), '.auth', 'user.json'),
     //   },
+    //   dependencies: ['setup'],
     // },
 
     // WebKit (uncomment to enable)
@@ -82,7 +92,9 @@ export default defineConfig({
     //   name: 'webkit',
     //   use: {
     //     ...devices['Desktop Safari'],
+    //     storageState: path.join(process.cwd(), '.auth', 'user.json'),
     //   },
+    //   dependencies: ['setup'],
     // },
   ],
 

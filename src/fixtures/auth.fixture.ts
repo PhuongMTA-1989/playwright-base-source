@@ -7,6 +7,7 @@ import { test as base, Page } from '@playwright/test'
 import { AuthService } from '../services/AuthService'
 import { DataGeneratorService } from '../services/DataGeneratorService'
 import { UserCredentials, AuthState } from '../types'
+import { AUTH_PATHS } from '../config/constants'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -55,14 +56,12 @@ export const authTest = base.extend<AuthFixtures>({
    * Auth Storage Path fixture - provides path for storing auth state
    */
   authStoragePath: async ({ page }, use) => {
-    const storageDir = path.join(process.cwd(), '.auth')
-
     // Ensure directory exists
-    if (!fs.existsSync(storageDir)) {
-      fs.mkdirSync(storageDir, { recursive: true })
+    if (!fs.existsSync(AUTH_PATHS.DIR)) {
+      fs.mkdirSync(AUTH_PATHS.DIR, { recursive: true })
     }
 
-    const storagePath = path.join(storageDir, `auth-${Date.now()}.json`)
+    const storagePath = path.join(AUTH_PATHS.DIR, `auth-${Date.now()}.json`)
 
     await use(storagePath)
 

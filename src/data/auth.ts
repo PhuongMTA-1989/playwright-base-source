@@ -1,7 +1,7 @@
 import { ValidationTestCaseItem } from '../types/data'
 
 export const baseAccount = {
-  name: 'Duc Xinh',
+  name: 'ducxinh001',
   email: 'ducxinh001@yopmail.com',
   password: 'secret',
 }
@@ -14,7 +14,7 @@ export const LOGIN_VALIDATION_TEST_CASES: ValidationTestCaseItem[] = [
       email: '',
       password: '',
     },
-    errors: [],
+    errors: ['Email must be a valid email address', 'Password is required'],
     shouldWaitForApiResponse: false,
   },
   {
@@ -24,6 +24,6 @@ export const LOGIN_VALIDATION_TEST_CASES: ValidationTestCaseItem[] = [
       email: 'invalid@email.com',
       password: 'wrongpassword',
     },
-    errors: [],
+    errors: ['The provided credentials are incorrect.'],
   },
 ]

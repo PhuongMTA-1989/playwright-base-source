@@ -8,6 +8,7 @@ import { Page } from '@playwright/test'
 import { LoginCredentials, SignupData, UserCredentials, AuthState } from '../types'
 import { LoginPage } from '../pages/LoginPage'
 import { SignupPage } from '../pages/SignupPage'
+import { logger } from '../utils/Logger'
 
 export class AuthService {
   private loginPage: LoginPage
@@ -33,7 +34,6 @@ export class AuthService {
         password: credentials.password,
       })
       await this.loginPage.submitLogin()
-      await this.loginPage.waitForLoginSuccess()
 
       this.authState = {
         isAuthenticated: true,
@@ -60,7 +60,6 @@ export class AuthService {
       await this.signupPage.goto()
       await this.signupPage.fillSignupForm(signupData)
       await this.signupPage.submitSignup()
-      await this.signupPage.waitForSignupSuccess()
 
       this.authState = {
         isAuthenticated: true,
@@ -153,27 +152,10 @@ export class AuthService {
    * Verify user is logged in by checking for profile elements
    */
   async verifyAuthentication(): Promise<boolean> {
-    try {
-      const profileElements = [
-        this.page.locator('text=Profile'),
-        this.page.locator('text=Welcome'),
-        this.page.locator('[data-testid="profile-section"]'),
-        this.page.getByRole('button', { name: /logout/i }),
-      ]
+    // const profileElements = [this.page.getByTestId('user-dropdown-button')]
+    // const elements = [profileElements]
 
-      for (const element of profileElements) {
-        if (await element.isVisible({ timeout: 5000 })) {
-          this.authState.isAuthenticated = true
-          return true
-        }
-      }
-
-      this.authState.isAuthenticated = false
-      return false
-    } catch {
-      this.authState.isAuthenticated = false
-      return false
-    }
+    return this.loginPage.isSuccessfullyLoggedIn()
   }
 
   /**

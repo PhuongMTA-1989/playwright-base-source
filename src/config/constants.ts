@@ -3,6 +3,14 @@
  * Centralized constants for better maintainability
  */
 
+import path from 'path'
+
+export const AUTH_PATHS = {
+  DIR: path.join(process.cwd(), '.auth'),
+  USER: path.join(process.cwd(), '.auth', 'user.json'),
+  ADMIN: path.join(process.cwd(), '.auth', 'admin.json'),
+} as const
+
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
@@ -13,6 +21,7 @@ export const ROUTES = {
   CART: '/cart',
   CHECKOUT: '/checkout',
   ACCOUNT: '/account',
+  ORDERS: '/user/orders',
 } as const
 
 export const TIMEOUTS = {

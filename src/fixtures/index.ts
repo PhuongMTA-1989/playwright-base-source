@@ -9,11 +9,17 @@ import { SignupPage } from '../pages/SignupPage'
 import { AuthService } from '../services/AuthService'
 import { DataGeneratorService } from '../services/DataGeneratorService'
 import { UserCredentials } from '../types'
+import { baseAccount } from '../data/auth'
+import { MyOrderPage } from '../pages/MyOrderPage'
+import { AUTH_PATHS } from '../config/constants'
+import { AccountPage } from '../pages/AccountPage'
 
 // Define fixture types
 export interface PageFixtures {
   loginPage: LoginPage
   signupPage: SignupPage
+  myOrderPage: MyOrderPage
+  accountPage: AccountPage
 }
 
 export interface ServiceFixtures {
@@ -50,6 +56,32 @@ export const test = base.extend<TestFixtures>({
   },
 
   /**
+   * Account Page fixture
+   */
+  accountPage: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      storageState: AUTH_PATHS.USER,
+      recordVideo: {
+        size: { width: 1280, height: 720 },
+        dir: 'test-results/videos',
+      },
+    })
+    const accountPage = new AccountPage(await context.newPage())
+    await use(accountPage)
+    await context.close()
+  },
+
+  /**
+   * My Order Page fixture
+   */
+  myOrderPage: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: AUTH_PATHS.USER })
+    const myOrderPage = new MyOrderPage(await context.newPage())
+    await use(myOrderPage)
+    await context.close()
+  },
+
+  /**
    * Auth Service fixture
    */
   authService: async ({ page }, use) => {
@@ -77,14 +109,11 @@ export const test = base.extend<TestFixtures>({
    */
   authenticatedPage: async ({ page }, use) => {
     // Generate user and login
-    const credentials = DataGeneratorService.generateUserCredentials()
+    const credentials = { ...baseAccount, confirmPassword: baseAccount.password }
     const authService = new AuthService(page)
 
     // Signup new user
-    await authService.signup({
-      email: credentials.email,
-      password: credentials.password,
-    })
+    await authService.login({ ...credentials })
 
     // Verify authentication
     await authService.verifyAuthentication()

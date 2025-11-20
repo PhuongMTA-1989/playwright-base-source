@@ -286,7 +286,7 @@ export abstract class BasePage {
     for (const element of elements) {
       try {
         if (await element.isVisible({ timeout: TIMEOUTS.SHORT })) {
-          logger.step(`Element found: ${element}`)
+          logger.info(`Element found: ${element}`)
           return true
         }
       } catch (error) {
@@ -303,19 +303,28 @@ export abstract class BasePage {
   async waitForClickButtonDone(button: Locator, buttonLoading?: Locator): Promise<void> {
     try {
       if (buttonLoading) {
+        logger.info('Wait for button to be visible')
         // E.g Check if "Signing up..." button appears
         await buttonLoading.waitFor({ state: 'visible', timeout: TIMEOUTS.SHORT })
-        logger.step(`Button changed to "${buttonLoading.textContent()}"`)
+        const buttonText = await buttonLoading.textContent()
+        logger.info(`Button changed to "${buttonText}"`)
         // Wait for the loading state to complete (button disappears or changes)
-        await buttonLoading.waitFor({ state: 'hidden', timeout: TIMEOUTS.LONG })
+        // await buttonLoading.waitFor({ state: 'hidden', timeout: TIMEOUTS.LONG })
+        await this.waitForHidden(buttonLoading, TIMEOUTS.LONG)
+        logger.info('Button hidden')
       }
     } catch (error) {
       // E.g If "Signing up..." button doesn't appear, just wait for original button to be hidden
-      logger.step('Waiting for button to be hidden')
+      logger.info('Waiting for button to be hidden')
       await this.waitForHidden(button, TIMEOUTS.LONG)
     }
 
     // Ensure page is ready after button click
     await this.waitActions.waitForPageReady()
+  }
+
+  // waitForLoadState('networkidle')
+  async waitForNetworkIdle(): Promise<void> {
+    return this.page.waitForLoadState('networkidle')
   }
 }

@@ -3,11 +3,11 @@
  * Demonstrates the new structure with fixtures and services
  */
 
-import { test, expect } from '../../fixtures'
-import { logger } from '../../utils/Logger'
-import { StorageHelper } from '../../utils/StorageHelper'
-import { SIGNUP_VALIDATION_TEST_CASES } from '../../data/signup'
-import { sleep } from '../../utils/helpers'
+import { test, expect } from '@/fixtures'
+import { logger } from '@/utils/Logger'
+import { StorageHelper } from '@/utils/StorageHelper'
+import { SIGNUP_VALIDATION_TEST_CASES } from '@/data/signup'
+import { sleep } from '@/utils/helpers'
 
 test.use({
   video: 'on',
