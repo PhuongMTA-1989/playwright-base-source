@@ -17,6 +17,7 @@ import { EcommercePage } from '../pages/EcommercePage'
 import { ProductDetailPage } from '../pages/ProductDetailPage'
 import { CartPage } from '../pages/CartPage'
 import { CheckoutPage } from '../pages/CheckoutPage'
+import { FormPage } from '../pages/FormPage'
 import { TEST_PRODUCTS, ProductTestItem } from '../data/order'
 
 // Define fixture types
@@ -29,6 +30,7 @@ export interface PageFixtures {
   productDetailPage: ProductDetailPage
   cartPage: CartPage
   checkoutPage: CheckoutPage
+  formPage: FormPage
 }
 
 export interface ServiceFixtures {
@@ -141,6 +143,14 @@ export const test = base.extend<TestFixtures>({
     const checkoutPage = new CheckoutPage(await context.newPage())
     await use(checkoutPage)
     await context.close()
+  },
+
+  /**
+   * Form Page fixture
+   */
+  formPage: async ({ page }, use) => {
+    const formPage = new FormPage(page)
+    await use(formPage)
   },
 
   /**

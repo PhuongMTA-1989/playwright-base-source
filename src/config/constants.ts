@@ -23,6 +23,7 @@ export const ROUTES = {
   CHECKOUT: '/checkout',
   ACCOUNT: '/account',
   ORDERS: '/user/orders',
+  FORM_DEMO: '/form-demo',
 } as const
 
 export const TIMEOUTS = {

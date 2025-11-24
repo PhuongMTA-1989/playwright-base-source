@@ -69,7 +69,7 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         // viewport: null, // Disable fixed viewport emulation
-        viewport: { width: 1920, height: 1080 },
+        // viewport: { width: 1920, height: 1080 },
         launchOptions: {
           args: ['--disable-dev-shm-usage'], // Prevent crashes on low memory
         },
