@@ -60,7 +60,7 @@ export default defineConfig({
     // Setup project - runs authentication setup before other tests
     {
       name: 'setup',
-      testMatch: /setup\..*\.ts/,
+      testMatch: /setup\/setup\.auth\.ts/,
     },
 
     // Chromium - uses authenticated state

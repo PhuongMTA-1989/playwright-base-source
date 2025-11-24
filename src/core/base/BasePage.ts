@@ -26,6 +26,14 @@ export abstract class BasePage {
   }
 
   /**
+   * Get the underlying page object
+   * This is useful when you need to access Playwright's page methods directly
+   */
+  public getPage(): Page {
+    return this.page
+  }
+
+  /**
    * Navigate to a specific path
    * @param path - Relative or absolute path
    */

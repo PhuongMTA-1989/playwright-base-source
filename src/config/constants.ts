@@ -18,6 +18,7 @@ export const ROUTES = {
   DASHBOARD: '/dashboard',
   PROFILE: '/profile',
   PRODUCTS: '/products',
+  ECOMMERCE: '/ecommerce',
   CART: '/cart',
   CHECKOUT: '/checkout',
   ACCOUNT: '/account',

@@ -1,9 +1,6 @@
 # Playwright Automation Framework
 
-A modern, scalable Playwright automation testing framework
-
-## 🎯 Features
-
+Playwright automation testing framework
 
 ## 📁 Project Structure
 
@@ -160,6 +157,13 @@ npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/gene
 | `npm run format` | Format code with Prettier |
 | `npm run format:check` | Check code formatting |
 
+## Test Result
+Check folder test-results: 
+- `test-results/videos`: video of the test
+- `test-results/html-report`: html report of the test
+- `test-results/data`: data of the test
+- `test-results/artifacts`: artifacts of the test
+
 ## 📝 Writing Tests
 
 ### Basic Test Example
@@ -211,6 +215,29 @@ test('protected page test', async ({ authenticatedPage, authService }) => {
   expect(isAuth).toBeTruthy()
 })
 ```
+
+### Authentication Caching ⚡
+
+The framework automatically caches authentication state for faster test execution:
+
+**How it works:**
+- First test run: Performs login and saves auth state to `.auth/user.json`
+- Subsequent runs: Reuses cached auth state (skips login) ✨
+- Validation: Checks if auth file exists and contains valid data
+
+**Force re-authentication:**
+```bash
+# Force fresh login (e.g., after password change)
+FORCE_REAUTH=true npx playwright test
+
+# Or clear auth cache manually
+rm -rf .auth/user.json
+```
+
+**Benefits:**
+- 🚀 Faster test execution (no repeated logins)
+- 💰 Reduced API calls
+- ⚡ Better CI/CD performance
 
 ## 🔧 Configuration
 

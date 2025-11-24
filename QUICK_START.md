@@ -24,21 +24,21 @@ ls -la src/
 ### 2. Run Example Tests
 
 ```bash
-# Run all auth tests
-npx playwright test src/tests/auth
-
-# Run only signup tests
-npx playwright test src/tests/auth/signup.spec.ts
-npx playwright test src/tests/auth/signup.spec.ts --headed
-
-# Run only login tests
-npx playwright test src/tests/auth/login.spec.ts
-
-# Run in headed mode
-npx playwright test src/tests/auth --headed
-
+# Run all tests
+npx playwright test
 # Run with debug
-npx playwright test src/tests/auth --debug
+npx playwright test --debug
+# Run with UI
+npx playwright test --ui
+# Run in headed mode
+npx playwright test --headed
+
+
+# Available test
+npx playwright test src/tests/auth/signup.spec.ts  --headed
+npx playwright test src/tests/auth/login.spec.ts  --headed
+npx playwright test src/tests/auth/cart.spec.ts  --headed
+npx playwright test src/tests/auth/order.spec.ts  --headed
 ```
 
 ### 3. View Test Results
@@ -51,13 +51,57 @@ npx playwright show-report test-results/html-report
 ls -la test-results/artifacts/
 ```
 
+## 🔐 Authentication Setup
+
+The framework automatically handles authentication setup and caching:
+
+### Smart Authentication Caching
+
+- Authentication state is saved to `.auth/user.json` after first login
+- Subsequent test runs **skip login** if valid auth file exists
+- This significantly speeds up test execution
+
+### Force Re-authentication
+
+To force a new login (e.g., after account changes):
+
+```bash
+# Force re-authentication
+FORCE_REAUTH=true npx playwright test
+
+# Or set in .env file
+echo "FORCE_REAUTH=true" >> .env
+```
+
+### Clear Authentication
+
+To clear saved authentication and force new login:
+
+```bash
+# Remove auth file
+rm -rf .auth/user.json
+
+# Next test run will perform fresh login
+npx playwright test
+```
+
+### How It Works
+
+1. **First run**: Performs login and saves auth state to `.auth/user.json`
+2. **Subsequent runs**: Checks if auth file exists and is valid
+3. **If valid**: Skips login, uses cached auth state ⚡
+4. **If invalid**: Performs fresh login
+
 ## 📝 Write Your First Test
 
 ### Code gen
 
 ```bash
 npx playwright codegen https://dummy-demo-njndex.web.app
+# Save to file
 npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/generated.spec.ts
+# Save to file and load auth storage
+npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/generated.spec.ts --load-storage .auth/user.json
 ```
 
 ### Example 1: Simple Login Test

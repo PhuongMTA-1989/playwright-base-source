@@ -13,6 +13,11 @@ import { baseAccount } from '../data/auth'
 import { MyOrderPage } from '../pages/MyOrderPage'
 import { AUTH_PATHS } from '../config/constants'
 import { AccountPage } from '../pages/AccountPage'
+import { EcommercePage } from '../pages/EcommercePage'
+import { ProductDetailPage } from '../pages/ProductDetailPage'
+import { CartPage } from '../pages/CartPage'
+import { CheckoutPage } from '../pages/CheckoutPage'
+import { TEST_PRODUCTS, ProductTestItem } from '../data/order'
 
 // Define fixture types
 export interface PageFixtures {
@@ -20,6 +25,10 @@ export interface PageFixtures {
   signupPage: SignupPage
   myOrderPage: MyOrderPage
   accountPage: AccountPage
+  ecommercePage: EcommercePage
+  productDetailPage: ProductDetailPage
+  cartPage: CartPage
+  checkoutPage: CheckoutPage
 }
 
 export interface ServiceFixtures {
@@ -30,6 +39,7 @@ export interface ServiceFixtures {
 export interface TestDataFixtures {
   testUser: UserCredentials
   authenticatedPage: Page
+  testProducts: typeof TEST_PRODUCTS
 }
 
 // Combine all fixtures
@@ -82,6 +92,58 @@ export const test = base.extend<TestFixtures>({
   },
 
   /**
+   * Ecommerce Page fixture
+   */
+  ecommercePage: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      storageState: AUTH_PATHS.USER,
+      recordVideo: {
+        size: { width: 1280, height: 720 },
+        dir: 'test-results/videos',
+      },
+    })
+    const ecommercePage = new EcommercePage(await context.newPage())
+    await use(ecommercePage)
+    await context.close()
+  },
+
+  /**
+   * Product Detail Page fixture
+   */
+  productDetailPage: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      storageState: AUTH_PATHS.USER,
+      recordVideo: {
+        size: { width: 1280, height: 720 },
+        dir: 'test-results/videos',
+      },
+    })
+    const productDetailPage = new ProductDetailPage(await context.newPage())
+    await use(productDetailPage)
+    await context.close()
+  },
+
+  /**
+   * Cart Page fixture
+   */
+  cartPage: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: AUTH_PATHS.USER })
+    const cartPage = new CartPage(await context.newPage())
+    await use(cartPage)
+    await context.close()
+  },
+
+  /**
+   * Checkout Page fixture
+   */
+  checkoutPage: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: AUTH_PATHS.USER })
+    const checkoutPage = new CheckoutPage(await context.newPage())
+    await use(checkoutPage)
+    await context.close()
+  },
+
+  /**
    * Auth Service fixture
    */
   authService: async ({ page }, use) => {
@@ -127,6 +189,13 @@ export const test = base.extend<TestFixtures>({
     } catch {
       // Ignore logout errors in cleanup
     }
+  },
+
+  /**
+   * Test Products fixture - provides test product data
+   */
+  testProducts: async ({}, use) => {
+    await use(TEST_PRODUCTS)
   },
 })
 

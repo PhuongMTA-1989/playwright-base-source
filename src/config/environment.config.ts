@@ -3,6 +3,11 @@
  * Centralized configuration management for different environments
  */
 
+import { config } from 'dotenv'
+
+// Load environment variables from .env file
+config()
+
 export interface EnvironmentConfig {
   baseUrl: string
   apiUrl?: string
