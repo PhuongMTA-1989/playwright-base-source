@@ -51,6 +51,7 @@ test.describe('Form Submission Tests', () => {
     // Act
     logger.step('Step3: submitForm')
     await formPage.submitForm()
+    await formPage.scrollToTop()
 
     // Assert
     logger.step('Verify form submission success')

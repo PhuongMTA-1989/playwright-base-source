@@ -178,6 +178,10 @@ export class SignupPage extends BasePage {
     await this.elementActions.click(signupLink)
   }
 
+  async scrollToSignupForm(): Promise<void> {
+    await this.scrollIntoView(this.signupButton)
+  }
+
   /**
    * Clear signup form
    */

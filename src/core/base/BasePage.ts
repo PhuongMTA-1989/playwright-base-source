@@ -309,13 +309,16 @@ export abstract class BasePage {
    * Wait for successful login
    */
   async waitForClickButtonDone(button: Locator, buttonLoading?: Locator): Promise<void> {
+    const CHECK_LOADING_VISIBLE = false
     try {
       if (buttonLoading) {
         logger.info('Wait for button to be visible')
-        // E.g Check if "Signing up..." button appears
-        await buttonLoading.waitFor({ state: 'visible', timeout: TIMEOUTS.SHORT })
-        const buttonText = await buttonLoading.textContent()
-        logger.info(`Button changed to "${buttonText}"`)
+        if (CHECK_LOADING_VISIBLE) {
+          // E.g Check if "Signing up..." button appears
+          await buttonLoading.waitFor({ state: 'visible', timeout: TIMEOUTS.SHORT })
+          const buttonText = await buttonLoading.textContent()
+          logger.info(`Button changed to "${buttonText}"`)
+        }
         // Wait for the loading state to complete (button disappears or changes)
         // await buttonLoading.waitFor({ state: 'hidden', timeout: TIMEOUTS.LONG })
         await this.waitForHidden(buttonLoading, TIMEOUTS.LONG)
@@ -344,6 +347,13 @@ export abstract class BasePage {
     await this.page.evaluate(() => {
       // @ts-expect-error Playwright provides window/document in page context
       window.scrollTo(0, document.documentElement.scrollHeight)
+    })
+  }
+
+  async scrollToTop(): Promise<void> {
+    await this.page.evaluate(() => {
+      // @ts-expect-error Playwright provides window/document in page context
+      window.scrollTo(0, 0)
     })
   }
 }

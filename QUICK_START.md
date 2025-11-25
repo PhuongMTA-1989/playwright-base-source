@@ -2,6 +2,11 @@
 
 Get started with the refactored Playwright automation framework in 5 minutes!
 
+
+## Tip
+- Cheatsheet: [https://cheatsheets.njndex.com/cheatsheets/playwright](https://cheatsheets.njndex.com/cheatsheets/playwright)
+
+
 ## 🚀 Quick Setup
 
 ### 1. View the New Structure
@@ -21,7 +26,14 @@ ls -la src/
 # utils/     - Utilities
 ```
 
-### 2. Run Example Tests
+### 2. Environment Variables
+Create `.env` file in the project root:
+
+```bash
+cp .env.example .env
+```
+
+### 3. Run Example Tests
 
 ```bash
 # Run all tests
@@ -32,15 +44,21 @@ npx playwright test --debug
 npx playwright test --ui
 # Run in headed mode
 npx playwright test --headed
+# Run tests matching a pattern
+npx playwright test --grep "Logout Tests" --headed
 
 
 # Available test
-npx playwright test src/tests/auth/signup.spec.ts  --headed
-npx playwright test src/tests/auth/login.spec.ts  --headed
-npx playwright test src/tests/auth/cart.spec.ts  --headed
+npx playwright test form/form.spec.ts  --headed
+npx playwright test auth/signup.spec.ts  --headed
+npx playwright test auth/login.spec.ts  --headed
+npx playwright test cart/cart.spec.ts  --headed
 npx playwright test order/orders.spec.ts  --headed
 npx playwright test post/post-flow.spec.ts  --headed
-npx playwright test form/form.spec.ts  --headed
+```
+If failed, try this command:
+```bash
+rm .auth/user.json
 ```
 
 #### Clean Test results
@@ -48,7 +66,7 @@ npx playwright test form/form.spec.ts  --headed
 rm -rf test-results/videos/*.webm
 ```
 
-### 3. View Test Results
+### 4. View Test Results
 
 ```bash
 # Open HTML report
@@ -291,10 +309,19 @@ expect(error).toContain(ERROR_MESSAGES.INVALID_EMAIL);
 Create `.env` file:
 
 ```env
+# Test Environment
 TEST_ENV=staging
 BASE_URL=https://dummy-demo-njndex.web.app
+API_URL=https://dummy-demo-njndex.web.app/api
 LOG_LEVEL=INFO
+
+# Test User Credentials
+TEST_USER_NAME="Test User 001"
+TEST_USER_EMAIL=user001@user.com
+TEST_USER_PASSWORD=secret
 ```
+
+**Note**: The test user credentials are loaded from environment variables. If not set, default values will be used.
 
 ### Use Configuration
 

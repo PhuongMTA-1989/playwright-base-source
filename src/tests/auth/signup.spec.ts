@@ -57,6 +57,7 @@ test.describe('Signup Tests', () => {
     // Arrange
     logger.step('Step1: goto()')
     await signupPage.goto()
+    await signupPage.scrollToSignupForm()
 
     for (const testCase of SIGNUP_VALIDATION_TEST_CASES) {
       logger.step(`Fill form with ${testCase.name}`)

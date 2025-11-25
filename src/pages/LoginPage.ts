@@ -161,4 +161,19 @@ export class LoginPage extends BasePage {
     // Wait for logout to complete
     await this.page.waitForURL(/login|signup|^\/$/)
   }
+
+  /**
+   * Check if user is logged out
+   * Verifies that user dropdown is not visible (user is on login/signup page)
+   */
+  async isLoggedOut(): Promise<boolean> {
+    // Check if we're on login or signup page
+    const currentUrl = this.page.url()
+    const isOnAuthPage = /login|signup|^\/$/.test(currentUrl)
+
+    // Check if user dropdown is not visible
+    const isUserDropdownHidden = !(await this.elementActions.isVisible(this.userDropdownButton))
+
+    return isOnAuthPage && isUserDropdownHidden
+  }
 }

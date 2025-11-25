@@ -2,6 +2,9 @@
 
 Playwright automation testing framework
 
+## Tip
+- Cheatsheet: [https://cheatsheets.njndex.com/cheatsheets/playwright](https://cheatsheets.njndex.com/cheatsheets/playwright)
+
 ## 📁 Project Structure
 
 ```
@@ -60,6 +63,14 @@ npm run install:chromium
 npm run install:browsers
 ```
 Read more: [https://playwright.dev/docs/browsers](https://playwright.dev/docs/browsers)
+
+4. Set Environment Variables
+Create `.env` file in the project root:
+
+```bash
+cp .env.example .env
+```
+
 
 ## Running Tests
 
@@ -125,6 +136,8 @@ npx playwright test src/tests/auth/signup.spec.ts --headed
 
 ```bash
 npm run report
+
+npx playwright show-report test-results/html-report
 ```
 
 ## Code gen
@@ -251,10 +264,18 @@ TEST_ENV=staging
 
 # Base URL
 BASE_URL=https://dummy-demo-njndex.web.app
+API_URL=https://dummy-demo-njndex.web.app/api
 
 # Logging Level (DEBUG, INFO, WARN, ERROR)
 LOG_LEVEL=INFO
+
+# Test User Credentials (optional, defaults provided)
+TEST_USER_NAME="Test User 001"
+TEST_USER_EMAIL=user001@user.com
+TEST_USER_PASSWORD=secret
 ```
+
+**Note**: Test user credentials are now loaded from environment variables for better security. If not specified, default values will be used.
 
 ### Playwright Configuration
 

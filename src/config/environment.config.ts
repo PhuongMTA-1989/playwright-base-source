@@ -18,6 +18,11 @@ export interface EnvironmentConfig {
   }
   retries: number
   workers: number
+  testUser: {
+    name: string
+    email: string
+    password: string
+  }
 }
 
 export class Environment {
@@ -48,6 +53,11 @@ export class Environment {
         },
         retries: 0,
         workers: 4,
+        testUser: {
+          name: process.env.TEST_USER_NAME || 'Test User 001',
+          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
+          password: process.env.TEST_USER_PASSWORD || 'secret',
+        },
       },
       staging: {
         baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
@@ -59,6 +69,11 @@ export class Environment {
         },
         retries: 1,
         workers: 2,
+        testUser: {
+          name: process.env.TEST_USER_NAME || 'Test User 001',
+          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
+          password: process.env.TEST_USER_PASSWORD || 'secret',
+        },
       },
       production: {
         baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
@@ -70,6 +85,11 @@ export class Environment {
         },
         retries: 2,
         workers: 1,
+        testUser: {
+          name: process.env.TEST_USER_NAME || 'Test User 001',
+          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
+          password: process.env.TEST_USER_PASSWORD || 'secret',
+        },
       },
     }
 
@@ -98,6 +118,10 @@ export class Environment {
 
   get workers(): number {
     return this.config.workers
+  }
+
+  get testUser() {
+    return this.config.testUser
   }
 }
 

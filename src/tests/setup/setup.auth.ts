@@ -2,6 +2,23 @@
  * Authentication Setup
  * Creates authenticated session and saves it for reuse in tests
  * Run this setup before tests that require authentication
+ * 
+ * IMPORTANT: Token Invalidation
+ * ============================
+ * The authentication state saved to .auth/user.json contains a token that is
+ * shared across all tests. If ANY test performs a logout operation, the API
+ * will delete this token, making it invalid for all other tests.
+ * 
+ * Guidelines:
+ * -----------
+ * 1. Tests that need to test logout MUST use a fresh browser context:
+ *    test.use({ storageState: { cookies: [], origins: [] } })
+ * 
+ * 2. These tests should perform their own login before logout
+ * 
+ * 3. Never call logout() in a test that uses the shared auth state
+ * 
+ * 4. If you need to force re-authentication, set FORCE_REAUTH=true
  */
 
 import { test as setup, expect } from '@playwright/test'

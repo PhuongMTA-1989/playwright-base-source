@@ -1,9 +1,10 @@
 import { ValidationTestCaseItem } from '../types/data'
+import { env } from '../config/environment.config'
 
 export const baseAccount = {
-  name: 'Test User1',
-  email: 'user@user.com',
-  password: 'secret',
+  name: env.testUser.name,
+  email: env.testUser.email,
+  password: env.testUser.password,
 }
 
 export const LOGIN_VALIDATION_TEST_CASES: ValidationTestCaseItem[] = [
