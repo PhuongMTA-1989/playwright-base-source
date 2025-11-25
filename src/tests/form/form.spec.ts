@@ -41,6 +41,12 @@ test.describe('Form Submission Tests', () => {
       // libDob: validFormData.libDob,
     }
     await formPage.fillForm(formData)
+    await sleep(1000)
+
+    // scroll to Submit button
+    await formPage.scrollToSubmitButton()
+    await sleep(1000)
+    await formPage.takeScreenshot('form-submit-button-scrolled')
 
     // Act
     logger.step('Step3: submitForm')

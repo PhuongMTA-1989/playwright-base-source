@@ -38,7 +38,14 @@ npx playwright test --headed
 npx playwright test src/tests/auth/signup.spec.ts  --headed
 npx playwright test src/tests/auth/login.spec.ts  --headed
 npx playwright test src/tests/auth/cart.spec.ts  --headed
-npx playwright test src/tests/auth/order.spec.ts  --headed
+npx playwright test order/orders.spec.ts  --headed
+npx playwright test post/post-flow.spec.ts  --headed
+npx playwright test form/form.spec.ts  --headed
+```
+
+#### Clean Test results
+```bash
+rm -rf test-results/videos/*.webm
 ```
 
 ### 3. View Test Results

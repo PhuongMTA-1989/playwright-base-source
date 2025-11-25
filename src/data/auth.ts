@@ -1,8 +1,8 @@
 import { ValidationTestCaseItem } from '../types/data'
 
 export const baseAccount = {
-  name: 'ducxinh001',
-  email: 'ducxinh001@yopmail.com',
+  name: 'Test User1',
+  email: 'user@user.com',
   password: 'secret',
 }
 

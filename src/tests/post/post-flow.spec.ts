@@ -1,21 +1,7 @@
 /**
  * Post Flow End-to-End Test Suite
  * Comprehensive test covering the complete post lifecycle
- *
- * Follows SOLID Principles:
- * - Single Responsibility: One test validates the entire flow
- * - Open/Closed: Uses page objects for extensibility
- * - Liskov Substitution: Relies on abstracted page object interface
- * - Interface Segregation: Page objects provide focused methods
- * - Dependency Inversion: Depends on page object abstractions
- *
- * Clean Code Practices:
- * - Descriptive naming
- * - Clear test structure (Arrange-Act-Assert)
- * - Comprehensive logging
- * - Proper separation of concerns
  */
-
 import { test, expect } from '@/fixtures'
 import { validPostData, PostCategory } from '@/data/post'
 import { logger } from '@/utils/Logger'

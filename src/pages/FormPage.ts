@@ -442,4 +442,8 @@ export class FormPage extends BasePage {
     await this.elementActions.clear(this.emailInput)
     await this.elementActions.clear(this.bioTextarea)
   }
+
+  async scrollToSubmitButton(): Promise<void> {
+    await this.scrollIntoView(this.submitButton)
+  }
 }

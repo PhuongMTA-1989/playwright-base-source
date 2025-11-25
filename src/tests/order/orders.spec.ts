@@ -5,7 +5,7 @@
 
 import { test, expect } from '@/fixtures'
 import { logger } from '@/utils/Logger'
-import { sleep } from '../utils/helpers'
+import { sleep } from '../../utils/helpers'
 
 test.use({
   video: 'on',

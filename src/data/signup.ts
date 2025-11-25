@@ -31,7 +31,7 @@ export const SIGNUP_VALIDATION_TEST_CASES: ValidationTestCaseItem[] = [
     shouldWaitForApiResponse: true,
     payload: {
       ...DataGeneratorService.generateUserCredentials(),
-      email: 'ducxinh001@yopmail.com',
+      email: 'user@user.com',
     },
     errors: ['The email has already been taken.'],
   },

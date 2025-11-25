@@ -335,4 +335,15 @@ export abstract class BasePage {
   async waitForNetworkIdle(): Promise<void> {
     return this.page.waitForLoadState('networkidle')
   }
+
+  async scrollIntoView(locator: Locator): Promise<void> {
+    await locator.scrollIntoViewIfNeeded()
+  }
+
+  async scrollToBottom(): Promise<void> {
+    await this.page.evaluate(() => {
+      // @ts-expect-error Playwright provides window/document in page context
+      window.scrollTo(0, document.documentElement.scrollHeight)
+    })
+  }
 }
