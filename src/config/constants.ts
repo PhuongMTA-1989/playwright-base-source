@@ -24,6 +24,7 @@ export const ROUTES = {
   ACCOUNT: '/account',
   ORDERS: '/user/orders',
   FORM_DEMO: '/form-demo',
+  POSTS: '/posts',
 } as const
 
 export const TIMEOUTS = {

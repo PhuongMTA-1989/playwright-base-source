@@ -18,6 +18,7 @@ import { ProductDetailPage } from '../pages/ProductDetailPage'
 import { CartPage } from '../pages/CartPage'
 import { CheckoutPage } from '../pages/CheckoutPage'
 import { FormPage } from '../pages/FormPage'
+import { PostPage } from '../pages/PostPage'
 import { TEST_PRODUCTS, ProductTestItem } from '../data/order'
 
 // Define fixture types
@@ -31,6 +32,7 @@ export interface PageFixtures {
   cartPage: CartPage
   checkoutPage: CheckoutPage
   formPage: FormPage
+  postPage: PostPage
 }
 
 export interface ServiceFixtures {
@@ -151,6 +153,22 @@ export const test = base.extend<TestFixtures>({
   formPage: async ({ page }, use) => {
     const formPage = new FormPage(page)
     await use(formPage)
+  },
+
+  /**
+   * Post Page fixture
+   */
+  postPage: async ({ browser }, use) => {
+    const context = await browser.newContext({
+      storageState: AUTH_PATHS.USER,
+      recordVideo: {
+        size: { width: 1280, height: 720 },
+        dir: 'test-results/videos',
+      },
+    })
+    const postPage = new PostPage(await context.newPage())
+    await use(postPage)
+    await context.close()
   },
 
   /**
