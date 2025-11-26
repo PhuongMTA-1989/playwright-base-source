@@ -22,14 +22,20 @@ src/
 │   └── SignupPage.ts
 ├── services/           # Business logic services
 │   ├── AuthService.ts
+│   ├── ApiAuthService.ts
 │   └── DataGeneratorService.ts
 ├── fixtures/           # Test fixtures
 │   ├── index.ts
 │   └── auth.fixture.ts
 ├── tests/              # Test suites
-│   └── auth/
-│       ├── login.spec.ts
-│       └── signup.spec.ts
+│   ├── api/            # API tests
+│   │   ├── auth-api.spec.ts
+│   │   └── post-api.spec.ts
+│   ├── auth/
+│   │   ├── login.spec.ts
+│   │   └── signup.spec.ts
+│   └── post/           # E2E post tests
+│       └── post-flow.spec.ts
 ├── types/              # TypeScript type definitions
 │   └── index.ts
 └── utils/              # Utility functions
@@ -89,6 +95,21 @@ npm run test:login
 
 # Signup tests only
 npm run test:signup
+
+# API tests only
+npm run test:api
+
+# Authentication API tests
+npm run test:api:auth
+
+# Post API tests only
+npm run test:api:post
+
+# Post E2E tests only
+npm run test:post:e2e
+
+# All post tests (API + E2E)
+npm run test:post
 
 # Run specific test
 # Option 1: Using grep pattern (test name)
@@ -158,6 +179,11 @@ npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/gene
 | `npm run test:auth` | Run authentication tests only |
 | `npm run test:login` | Run login tests only |
 | `npm run test:signup` | Run signup tests only |
+| `npm run test:api` | Run all API tests |
+| `npm run test:api:auth` | Run authentication API tests |
+| `npm run test:api:post` | Run post API tests only |
+| `npm run test:post` | Run all post tests (API + E2E) |
+| `npm run test:post:e2e` | Run post E2E tests only |
 | `npm run test:chromium` | Run tests in Chromium only |
 | `npm run test:firefox` | Run tests in Firefox only |
 | `npm run test:webkit` | Run tests in WebKit only |
@@ -169,6 +195,68 @@ npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/gene
 | `npm run typecheck` | Check TypeScript types |
 | `npm run format` | Format code with Prettier |
 | `npm run format:check` | Check code formatting |
+
+## 🔌 API Testing
+
+The framework includes comprehensive API tests following [Playwright's best practices](https://playwright.dev/docs/api-testing):
+
+### API Test Features
+
+- ✅ **Authentication** - Login, token management, security testing
+- ✅ **Full CRUD Operations** - Create, Read, Update, Delete
+- ✅ **Search & Filter** - Query parameters, category/status filters
+- ✅ **Data Validation** - Required fields, enum validation, error handling
+- ✅ **Security Testing** - SQL injection, XSS protection
+- ✅ **Fast Execution** - No browser overhead
+- ✅ **Complete Coverage** - All API endpoints tested
+
+### Running API Tests
+
+```bash
+# Run all API tests
+npm run test:api
+
+# Run authentication tests
+npm run test:api:auth
+
+# Run post API tests
+npm run test:api:post
+
+# Run with UI mode
+npm run test:api -- --ui
+
+# Run with debug
+npm run test:api -- --debug
+```
+
+### API Configuration
+
+The framework uses proper API authentication with Bearer tokens:
+
+```typescript
+// Automated authentication via ApiAuthService
+const authToken = await ApiAuthService.login({
+  email: env.testUser.email,
+  password: env.testUser.password,
+})
+
+// Authenticated API context
+const apiContext = await playwright.request.newContext({
+  baseURL: env.apiUrl,
+  extraHTTPHeaders: {
+    'Authorization': `Bearer ${authToken}`,
+  },
+})
+```
+
+### API vs E2E Tests
+
+| Type | Speed | Coverage | Use Case |
+|------|-------|----------|----------|
+| **API** | ⚡ Fast | Backend logic | Data validation, CRUD operations, Auth |
+| **E2E** | 🐢 Slower | Full UI flow | User workflows, visual validation |
+
+📚 **See detailed documentation:** [src/tests/api/README.md](src/tests/api/README.md)
 
 ## Test Result
 Check folder test-results: 
@@ -264,7 +352,7 @@ TEST_ENV=staging
 
 # Base URL
 BASE_URL=https://dummy-demo-njndex.web.app
-API_URL=https://dummy-demo-njndex.web.app/api
+API_URL=https://api.demo.ducxinh.com/api/v1
 
 # Logging Level (DEBUG, INFO, WARN, ERROR)
 LOG_LEVEL=INFO

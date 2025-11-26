@@ -5,7 +5,7 @@
 
 import { defineConfig, devices } from '@playwright/test'
 import { env } from './src/config/environment.config'
-import { AUTH_PATHS } from './src/config/constants'
+import { API_HEADERS } from './src/services/ApiTestHelper'
 
 export default defineConfig({
   // Test directory
@@ -37,7 +37,9 @@ export default defineConfig({
   // Global settings
   use: {
     // Base URL from environment config
-    baseURL: env.baseUrl,
+    baseURL: env.apiUrl,
+    // baseURL: 'https://api.demo.ducxinh.com',
+    // baseURL: 'http://localhost:8000',
 
     // Trace on first retry
     trace: 'on-first-retry',
@@ -53,23 +55,51 @@ export default defineConfig({
 
     // Navigation timeout
     navigationTimeout: env.timeout.navigation,
+
+    // API testing configuration
+    // These headers are automatically applied to all requests
+    extraHTTPHeaders: {
+      ...API_HEADERS,
+    },
   },
 
   // Projects for different browsers and authentication setup
   projects: [
-    // Setup project - runs authentication setup before other tests
+    // Setup project - runs browser authentication setup before E2E tests
     {
       name: 'setup',
       testMatch: /setup\/setup\.auth\.ts/,
     },
 
+    // API Setup project - runs API authentication setup before API tests
+    {
+      name: 'setup-api',
+      testMatch: /setup\/setup-api\.auth\.ts/,
+    },
+
+    // API Testing project - dedicated project for API tests
+    {
+      name: 'api',
+      testMatch: /api\/.*\.spec\.ts/,
+      use: {
+        // API-specific baseURL - this is what makes request.post('/auth/login') work
+        baseURL: env.apiUrl,
+        extraHTTPHeaders: {
+          ...API_HEADERS,
+        },
+      },
+      dependencies: ['setup-api'], // Run API auth setup before API tests
+    },
+
     // Chromium - uses authenticated state
     {
       name: 'chromium',
+      testMatch: /e2e\/.*\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         // viewport: null, // Disable fixed viewport emulation
         // viewport: { width: 1920, height: 1080 },
+        baseURL: env.baseUrl, // Frontend URL for browser tests
         launchOptions: {
           args: ['--disable-dev-shm-usage'], // Prevent crashes on low memory
         },

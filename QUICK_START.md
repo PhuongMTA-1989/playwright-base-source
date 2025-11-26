@@ -33,7 +33,7 @@ Create `.env` file in the project root:
 cp .env.example .env
 ```
 
-### 3. Run Example Tests
+### 3. Run Example Tests(E2E)
 
 ```bash
 # Run all tests
@@ -48,26 +48,26 @@ npx playwright test --headed
 npx playwright test --grep "Logout Tests" --headed
 
 
-# Available test
-npx playwright test form/form.spec.ts  --headed
-npx playwright test auth/signup.spec.ts  --headed
-npx playwright test auth/login.spec.ts  --headed
-npx playwright test cart/cart.spec.ts  --headed
-npx playwright test order/orders.spec.ts  --headed
-npx playwright test post/post-flow.spec.ts  --headed
+# Available e2e test
+npx playwright test e2e --headed
+npx playwright test e2e/form/form.spec.ts  --headed
+npx playwright test e2e/auth/signup.spec.ts  --headed
+npx playwright test e2e/auth/login.spec.ts  --headed
+npx playwright test e2e/cart/cart.spec.ts  --headed
+npx playwright test e2e/order/orders.spec.ts  --headed
+npx playwright test e2e/post/post-flow.spec.ts  --headed
 ```
 If failed, try this command:
 ```bash
 rm .auth/user.json
 ```
-
 #### Clean Test results
 ```bash
 rm -rf test-results/videos/*.webm
 ```
 
 ### 4. View Test Results
-
+ 
 ```bash
 # Open HTML report
 npx playwright show-report test-results/html-report
@@ -75,6 +75,19 @@ npx playwright show-report test-results/html-report
 # View test artifacts
 ls -la test-results/artifacts/
 ```
+
+
+### 5. Run Example Tests(API)
+```bash
+# Available API test
+npx playwright test api
+npx playwright test api/auth
+npx playwright test api/post
+npx playwright test api/post -g 'should create a new post via API'
+```
+
+
+
 
 ## 🔐 Authentication Setup
 

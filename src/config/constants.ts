@@ -9,6 +9,7 @@ export const AUTH_PATHS = {
   DIR: path.join(process.cwd(), '.auth'),
   USER: path.join(process.cwd(), '.auth', 'user.json'),
   ADMIN: path.join(process.cwd(), '.auth', 'admin.json'),
+  API_TOKEN: path.join(process.cwd(), '.auth', 'api-token.json'),
 } as const
 
 export const ROUTES = {

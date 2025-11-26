@@ -45,7 +45,7 @@ export class Environment {
     const configs: Record<string, EnvironmentConfig> = {
       local: {
         baseUrl: process.env.BASE_URL || 'http://localhost:3000',
-        apiUrl: process.env.API_URL || 'http://localhost:3000/api',
+        apiUrl: process.env.API_URL || 'http://localhost:8000/api',
         timeout: {
           default: 30000,
           navigation: 30000,
@@ -61,7 +61,7 @@ export class Environment {
       },
       staging: {
         baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
-        apiUrl: process.env.API_URL || 'https://dummy-demo-njndex.web.app/api',
+        apiUrl: process.env.API_URL || 'https://api.demo.ducxinh.com',
         timeout: {
           default: 40000,
           navigation: 40000,
@@ -77,7 +77,7 @@ export class Environment {
       },
       production: {
         baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
-        apiUrl: process.env.API_URL || 'https://dummy-demo-njndex.web.app/api',
+        apiUrl: process.env.API_URL || 'https://api.demo.ducxinh.com',
         timeout: {
           default: 60000,
           navigation: 60000,

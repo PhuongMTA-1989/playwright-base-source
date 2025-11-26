@@ -8,6 +8,10 @@ import { LoginPage } from '../pages/LoginPage'
 import { SignupPage } from '../pages/SignupPage'
 import { AuthService } from '../services/AuthService'
 import { DataGeneratorService } from '../services/DataGeneratorService'
+import { ApiTestHelper, createApiContext, API_HEADERS } from '../services/ApiTestHelper'
+import { env } from '../config/environment.config'
+import { logger } from '../utils/Logger'
+import type { APIRequestContext } from '@playwright/test'
 import { UserCredentials } from '../types'
 import { baseAccount } from '../data/auth'
 import { MyOrderPage } from '../pages/MyOrderPage'
@@ -38,6 +42,9 @@ export interface PageFixtures {
 export interface ServiceFixtures {
   authService: AuthService
   dataGenerator: typeof DataGeneratorService
+  apiTestHelper: typeof ApiTestHelper
+  apiRequest: APIRequestContext
+  authenticatedApiRequest: APIRequestContext
 }
 
 export interface TestDataFixtures {
@@ -53,6 +60,7 @@ export type TestFixtures = PageFixtures & ServiceFixtures & TestDataFixtures
  * Extended test with all fixtures
  */
 export const test = base.extend<TestFixtures>({
+  // apiRequest: async
   /**
    * Login Page fixture
    */
@@ -184,6 +192,63 @@ export const test = base.extend<TestFixtures>({
    */
   dataGenerator: async ({}, use) => {
     await use(DataGeneratorService)
+  },
+
+  /**
+   * API Test Helper fixture
+   */
+  apiTestHelper: async ({}, use) => {
+    await use(ApiTestHelper)
+  },
+
+  /**
+   * API Request Context fixture
+   * Automatically includes default headers (API_HEADERS)
+   * No need to set headers in each request
+   */
+  apiRequest: async ({ playwright }, use) => {
+    const apiContext = await createApiContext(playwright, env.apiUrl)
+    await use(apiContext)
+    await apiContext.dispose()
+  },
+
+  /**
+   * Authenticated API Request Context fixture
+   * Automatically loads token from setup-api.auth.ts and sets Authorization header
+   * Falls back to login if token is not available
+   */
+  authenticatedApiRequest: async ({ playwright }, use) => {
+    const fs = require('fs')
+    const { AUTH_PATHS } = require('@/config/constants')
+    const { ApiAuthService } = await import('@/services/ApiAuthService')
+
+    // Load token from file (created by setup-api.auth.ts)
+    let token: string | null = null
+    try {
+      if (fs.existsSync(AUTH_PATHS.API_TOKEN)) {
+        const tokenData = JSON.parse(fs.readFileSync(AUTH_PATHS.API_TOKEN, 'utf-8'))
+        token = tokenData.token || null
+      }
+    } catch (error) {
+      logger.warn(`Failed to load token: ${error}`)
+    }
+
+    // Fallback to login if no token
+    if (!token) {
+      logger.warn('⚠️  No cached token found, logging in to get token')
+      token = await ApiAuthService.login({
+        email: env.testUser.email,
+        password: env.testUser.password,
+      })
+    }
+
+    // Create API context with Authorization header
+    const apiContext = await createApiContext(playwright, env.apiUrl, {
+      Authorization: `Bearer ${token}`,
+    })
+
+    await use(apiContext)
+    await apiContext.dispose()
   },
 
   /**

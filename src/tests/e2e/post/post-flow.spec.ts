@@ -10,7 +10,7 @@ test.use({
   video: 'on',
 })
 
-test.describe('Post Management - Complete Flow', () => {
+test.describe('Post Management - Complete Flow', { tag: ['@post', '@smoke'] }, () => {
   test('should complete full post lifecycle: create, view, search, edit, and delete', async ({
     postPage,
   }) => {
