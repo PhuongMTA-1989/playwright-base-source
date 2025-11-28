@@ -1,7 +1,7 @@
 /**
  * Authentication API Test Suite
  * Tests for authentication endpoints
- * Based on curl: https://api.demo.ducxinh.com/api/v1/auth/login
+ * Docs: https://playwright.dev/docs/api-testing
  */
 import { STATUS_CODE } from '@/config/apiConfig'
 import { env } from '@/config/environment.config'

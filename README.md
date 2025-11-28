@@ -61,7 +61,7 @@ cd kz-playwright-automation-template
 ```bash
 npm install
 ```
-
+ 
 3. **Install Playwright browsers:**
 ```bash
 npm run install:chromium
@@ -166,8 +166,8 @@ npx playwright show-report test-results/html-report
 ```bash
 npx playwright codegen https://dummy-demo-njndex.web.app
 npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/generated.spec.ts
-
 ```
+
 ## 🛠️ Available Scripts
 
 | Script | Description |
@@ -196,67 +196,13 @@ npx playwright codegen https://dummy-demo-njndex.web.app --output=src/tests/gene
 | `npm run format` | Format code with Prettier |
 | `npm run format:check` | Check code formatting |
 
-## 🔌 API Testing
-
-The framework includes comprehensive API tests following [Playwright's best practices](https://playwright.dev/docs/api-testing):
-
-### API Test Features
-
-- ✅ **Authentication** - Login, token management, security testing
-- ✅ **Full CRUD Operations** - Create, Read, Update, Delete
-- ✅ **Search & Filter** - Query parameters, category/status filters
-- ✅ **Data Validation** - Required fields, enum validation, error handling
-- ✅ **Security Testing** - SQL injection, XSS protection
-- ✅ **Fast Execution** - No browser overhead
-- ✅ **Complete Coverage** - All API endpoints tested
-
-### Running API Tests
-
-```bash
-# Run all API tests
-npm run test:api
-
-# Run authentication tests
-npm run test:api:auth
-
-# Run post API tests
-npm run test:api:post
-
-# Run with UI mode
-npm run test:api -- --ui
-
-# Run with debug
-npm run test:api -- --debug
-```
-
-### API Configuration
-
-The framework uses proper API authentication with Bearer tokens:
-
-```typescript
-// Automated authentication via ApiAuthService
-const authToken = await ApiAuthService.login({
-  email: env.testUser.email,
-  password: env.testUser.password,
-})
-
-// Authenticated API context
-const apiContext = await playwright.request.newContext({
-  baseURL: env.apiUrl,
-  extraHTTPHeaders: {
-    'Authorization': `Bearer ${authToken}`,
-  },
-})
-```
-
 ### API vs E2E Tests
 
 | Type | Speed | Coverage | Use Case |
 |------|-------|----------|----------|
-| **API** | ⚡ Fast | Backend logic | Data validation, CRUD operations, Auth |
-| **E2E** | 🐢 Slower | Full UI flow | User workflows, visual validation |
+| **API** | ⚡ Fast | Backend logic | Data validation, CRUD operations, Auth, Main Flow |
+| **E2E** | 🐢 Slower | Full UI flow | User workflows, visual validation, Main Flow |
 
-📚 **See detailed documentation:** [src/tests/api/README.md](src/tests/api/README.md)
 
 ## Test Result
 Check folder test-results: 
@@ -265,121 +211,6 @@ Check folder test-results:
 - `test-results/data`: data of the test
 - `test-results/artifacts`: artifacts of the test
 
-## 📝 Writing Tests
-
-### Basic Test Example
-
-```typescript
-import { test, expect } from '../../fixtures'
-import { logger } from '../../utils/Logger'
-
-test('my first test', async ({ loginPage, testUser }) => {
-  logger.step('Navigate to login page')
-  await loginPage.navigateToPage()
-  
-  logger.step('Fill login form')
-  await loginPage.fillLoginForm(testUser.email, testUser.password)
-  
-  logger.step('Submit login')
-  await loginPage.submitLogin()
-  
-  logger.step('Verify login success')
-  await loginPage.waitForLoginSuccess()
-})
-```
-
-### Using Fixtures
-
-```typescript
-import { test, expect } from '../../fixtures'
-
-test('login test', async ({ 
-  loginPage,      // LoginPage instance
-  authService,    // AuthService instance
-  testUser,       // Auto-generated user credentials
-}) => {
-  // Your test code here
-})
-```
-
-### Using Pre-Authenticated Session
-
-```typescript
-import { test, expect } from '../../fixtures'
-
-test('protected page test', async ({ authenticatedPage, authService }) => {
-  // User is already logged in
-  await authenticatedPage.goto('/dashboard')
-  
-  // Verify authentication
-  const isAuth = await authService.verifyAuthentication()
-  expect(isAuth).toBeTruthy()
-})
-```
-
-### Authentication Caching ⚡
-
-The framework automatically caches authentication state for faster test execution:
-
-**How it works:**
-- First test run: Performs login and saves auth state to `.auth/user.json`
-- Subsequent runs: Reuses cached auth state (skips login) ✨
-- Validation: Checks if auth file exists and contains valid data
-
-**Force re-authentication:**
-```bash
-# Force fresh login (e.g., after password change)
-FORCE_REAUTH=true npx playwright test
-
-# Or clear auth cache manually
-rm -rf .auth/user.json
-```
-
-**Benefits:**
-- 🚀 Faster test execution (no repeated logins)
-- 💰 Reduced API calls
-- ⚡ Better CI/CD performance
-
-## 🔧 Configuration
-
-### Environment Variables
-
-Create a `.env` file in the project root:
- 
-```env
-# Environment (local, staging, production)
-TEST_ENV=staging
-
-# Base URL
-BASE_URL=https://dummy-demo-njndex.web.app
-API_URL=https://api.demo.ducxinh.com/api/v1
-
-# Logging Level (DEBUG, INFO, WARN, ERROR)
-LOG_LEVEL=INFO
-
-# Test User Credentials (optional, defaults provided)
-TEST_USER_NAME="Test User 001"
-TEST_USER_EMAIL=user001@user.com
-TEST_USER_PASSWORD=secret
-```
-
-**Note**: Test user credentials are now loaded from environment variables for better security. If not specified, default values will be used.
-
-### Playwright Configuration
-
-The framework uses `playwright.config.ts` for Playwright-specific settings. Key configurations:
-
-- **Test directory**: `src/tests`
-- **Browsers**: Chrome, Firefox, Safari
-- **Retries**: Configurable per environment
-- **Workers**: Parallel test execution
-- **Reports**: HTML, JSON, JUnit
-
-## 📚 Documentation
-
-For detailed documentation, check these files:
-
-- **[OVERVIEW.md](docs/overview.md)** - Overview of the project
 
 ## 🎓 Key Concepts
 
@@ -411,51 +242,3 @@ test('example', async ({ loginPage, authService, testUser }) => {
   // All dependencies are automatically initialized
 })
 ```
-
-## 🔍 Type Safety
-
-The framework provides complete type definitions:
-- User credentials and profiles
-- Authentication state
-- Test data structures
-- Page load states
-- Configuration interfaces
-
-
-## 🤝 Contributing
-
-When contributing:
-1. Follow existing code structure
-2. Add appropriate tests
-3. Update documentation
-4. Use meaningful commit messages
-
-
-## 🆘 Troubleshooting
-
-### Tests failing to run?
-```bash
-# Reinstall dependencies
-npm install
-
-# Install browsers
-npm run install:browsers
-
-# Check TypeScript
-npm run typecheck
-```
-
-### Browser not found?
-```bash
-npm run install:chromium
-```
-
-### Type errors?
-```bash
-npm run typecheck
-```
-
-## 📞 Support
-
-For help:
-1. Contact CTO XinhND

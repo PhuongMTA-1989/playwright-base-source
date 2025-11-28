@@ -70,7 +70,6 @@ export async function createApiContext(
   })
 }
 
-
 export class ApiTestHelper {
   /**
    * Validate successful response with expected properties
@@ -211,6 +210,59 @@ export class ApiTestHelper {
   }
 
   /**
+   * Validate validation error response with 400 status code
+   * Common helper for testing validation errors with empty or invalid payloads
+   * @param response - API response to validate
+   * @param expectedFields - Array of field names that should have errors
+   * @param expectedStatus - Expected HTTP status code (default: 400)
+   * @param expectedMessage - Expected error message (default: 'The given data was invalid.')
+   * @param expectedErrorMessages - Optional map of field names to their exact expected error messages
+   */
+  static async validateValidationErrorResponse(
+    response: APIResponse,
+    expectedFields: string[],
+    expectedStatus: number = STATUS_CODE.BAD_REQUEST,
+    expectedMessage: string = 'The given data was invalid.',
+    expectedErrorMessages?: Record<string, string[]>,
+  ): Promise<ValidationErrorResponse> {
+    // Validate status code
+    expect(response.status()).toBe(expectedStatus)
+    expect(response.ok()).toBeFalsy()
+
+    // Validate response structure
+    const errorBody = await response.json()
+    expect(errorBody).toHaveProperty('message')
+    expect(errorBody).toHaveProperty('errors')
+    expect(typeof errorBody.errors).toBe('object')
+
+    // Validate message
+    if (expectedMessage) {
+      expect(errorBody.message).toBe(expectedMessage)
+    }
+
+    // Validate all expected fields have errors
+    for (const field of expectedFields) {
+      expect(errorBody.errors).toHaveProperty(field)
+      expect(Array.isArray(errorBody.errors[field])).toBeTruthy()
+      expect(errorBody.errors[field].length).toBeGreaterThan(0)
+
+      // If exact error messages provided, validate them
+      if (expectedErrorMessages && expectedErrorMessages[field]) {
+        const expectedMessages = expectedErrorMessages[field]
+        expect(errorBody.errors[field]).toEqual(expectedMessages)
+      } else {
+        // Otherwise, just validate error message format: "The {field} field is required."
+        expect(errorBody.errors[field][0]).toContain(`The ${field} field is required`)
+      }
+    }
+
+    logger.info(
+      `✓ Validation error response validated: status ${expectedStatus}, fields: ${expectedFields.join(', ')}`,
+    )
+    return errorBody as unknown as ValidationErrorResponse
+  }
+
+  /**
    * Validate response has required properties
    */
   static async validateResponseProperties(
@@ -300,42 +352,71 @@ export class ApiTestHelper {
 
   /**
    * Validate array response
+   * Handles direct array responses only
    */
   static async validateArrayResponse<T = unknown>(
     response: APIResponse,
-    minLength: number = 0,
+    exactLength?: number,
     itemValidator?: (item: T) => void,
   ): Promise<T[]> {
     expect(response.ok()).toBeTruthy()
     const responseBody = await response.json()
     expect(Array.isArray(responseBody)).toBeTruthy()
-    expect(responseBody.length).toBeGreaterThanOrEqual(minLength)
 
-    if (itemValidator && responseBody.length > 0) {
-      itemValidator(responseBody[0])
+    const dataArray = responseBody as T[]
+
+    // If exactLength is provided, verify the array has exactly that length
+    if (exactLength !== undefined) {
+      expect(dataArray.length).toBe(exactLength)
     }
 
-    logger.info(`✓ Array response validated: ${responseBody.length} items`)
-    return responseBody
+    if (itemValidator && dataArray.length > 0) {
+      itemValidator(dataArray[0])
+    }
+
+    logger.info(`✓ Array response validated: ${dataArray.length} items`)
+    return dataArray
   }
 
   /**
    * Validate pagination response
+   * Handles paginated responses with data and pagination properties
    */
-  static async validatePaginationResponse(
+  static async validatePaginationResponse<T = unknown>(
     response: APIResponse,
-    requiredFields: string[] = ['current_page', 'per_page', 'total'],
-  ): Promise<PaginationResponse> {
+    exactLength?: number,
+    itemValidator?: (item: T) => void,
+    requiredPaginationFields: string[] = ['current_page', 'per_page', 'total'],
+  ): Promise<{ data: T[]; pagination: Record<string, unknown> }> {
+    expect(response.ok()).toBeTruthy()
     const responseBody = await response.json()
-    expect(responseBody).toHaveProperty('data')
-    expect(Array.isArray(responseBody.data)).toBeTruthy()
 
-    for (const field of requiredFields) {
-      expect(responseBody).toHaveProperty(field)
+    // Validate response structure
+    expect(responseBody).toHaveProperty('data')
+    expect(responseBody).toHaveProperty('pagination')
+    expect(Array.isArray(responseBody.data)).toBeTruthy()
+    expect(typeof responseBody.pagination === 'object').toBeTruthy()
+
+    const dataArray = responseBody.data as T[]
+    const pagination = responseBody.pagination as Record<string, unknown>
+
+    // Validate pagination fields
+    for (const field of requiredPaginationFields) {
+      expect(pagination).toHaveProperty(field)
     }
 
-    logger.info('✓ Pagination response validated')
-    return responseBody as PaginationResponse
+    // If exactLength is provided, verify the array has exactly that length
+    if (exactLength !== undefined) {
+      expect(dataArray.length).toBe(exactLength)
+    }
+
+    // Validate item structure if validator provided
+    if (itemValidator && dataArray.length > 0) {
+      itemValidator(dataArray[0])
+    }
+
+    logger.info(`✓ Pagination response validated: ${dataArray.length} items`)
+    return { data: dataArray, pagination }
   }
 
   /**

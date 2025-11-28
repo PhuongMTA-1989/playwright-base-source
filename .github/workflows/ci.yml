@@ -1,0 +1,119 @@
+name: CI Tests
+
+on:
+  push:
+    branches: [ 'develop', 'main' ]
+  pull_request:
+    branches: [ 'develop', 'main' ]
+
+jobs:
+  api-tests:
+    name: API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run API tests
+        run: npm run test:api
+        env:
+          CI: true
+          TEST_ENV: staging
+          BASE_URL: ${{ secrets.BASE_URL || 'https://dummy-demo-njndex.web.app' }}
+          API_URL: ${{ secrets.API_URL || 'https://api.demo.ducxinh.com' }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL || 'user001@user.com' }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD || 'secret' }}
+          TEST_USER_NAME: ${{ secrets.TEST_USER_NAME || 'Test User 001' }}
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: |
+            test-results/
+            .auth/
+          retention-days: 30
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-report
+          path: test-results/html-report/
+          retention-days: 30
+
+  e2e-tests:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npx playwright test src/tests/e2e
+        env:
+          CI: true
+          TEST_ENV: staging
+          BASE_URL: ${{ secrets.BASE_URL || 'https://dummy-demo-njndex.web.app' }}
+          API_URL: ${{ secrets.API_URL || 'https://api.demo.ducxinh.com' }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL || 'user001@user.com' }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD || 'secret' }}
+          TEST_USER_NAME: ${{ secrets.TEST_USER_NAME || 'Test User 001' }}
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: |
+            test-results/
+            .auth/
+            screenshots/
+          retention-days: 30
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-report
+          path: test-results/html-report/
+          retention-days: 30
+
+      - name: Upload videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-videos
+          path: test-results/videos/
+          retention-days: 7
+          if-no-files-found: ignore
+

@@ -11,6 +11,6 @@ export const STATUS_CODE = {
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
-  VALIDATION_ERROR: 422, // Laravel ValidationException returns 422
+  VALIDATION_ERROR: 400, // Laravel ValidationException returns 422
   INTERNAL_SERVER_ERROR: 500,
 }

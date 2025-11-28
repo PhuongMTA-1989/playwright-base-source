@@ -69,6 +69,8 @@ rm -rf test-results/videos/*.webm
 ### 4. View Test Results
  
 ```bash
+npm run report
+
 # Open HTML report
 npx playwright show-report test-results/html-report
 
@@ -79,14 +81,13 @@ ls -la test-results/artifacts/
 
 ### 5. Run Example Tests(API)
 ```bash
-# Available API test
+# Run all API tests
 npx playwright test api
+
 npx playwright test api/auth
 npx playwright test api/post
 npx playwright test api/post -g 'should create a new post via API'
 ```
-
-
 
 
 ## 🔐 Authentication Setup
@@ -123,12 +124,10 @@ rm -rf .auth/user.json
 npx playwright test
 ```
 
-### How It Works
-
-1. **First run**: Performs login and saves auth state to `.auth/user.json`
-2. **Subsequent runs**: Checks if auth file exists and is valid
-3. **If valid**: Skips login, uses cached auth state ⚡
-4. **If invalid**: Performs fresh login
+### Benefits
+- 🚀 Faster test execution (no repeated logins)
+- 💰 Reduced API calls
+- ⚡ Better CI/CD performance
 
 ## 📝 Write Your First Test
 
@@ -191,20 +190,6 @@ test('login with page object', async ({ loginPage, testUser }) => {
 });
 ```
 
-### Example 3: Pre-Authenticated Test
-
-```typescript
-import { test, expect } from '../fixtures';
-
-test('access dashboard', async ({ authenticatedPage }) => {
-  // User is already logged in!
-  await authenticatedPage.goto('/dashboard');
-  
-  // Your test logic here
-  const title = await authenticatedPage.title();
-  expect(title).toContain('Dashboard');
-});
-```
 
 ## 🎯 Common Use Cases
 
@@ -251,32 +236,6 @@ logger.testStart('My Test');
 logger.testEnd('My Test', 'passed');
 ```
 
-### Use Case 3: Use Auth Service
-
-```typescript
-import { test } from '../fixtures';
-
-test('complete auth flow', async ({ authService, testUser }) => {
-  // Signup
-  await authService.signup({
-    email: testUser.email,
-    password: testUser.password,
-  });
-  
-  // Logout
-  await authService.logout();
-  
-  // Login
-  await authService.login({
-    email: testUser.email,
-    password: testUser.password,
-  });
-  
-  // Check status
-  const isAuth = authService.isAuthenticated();
-  console.log('Authenticated:', isAuth);
-});
-```
 
 ### Use Case 4: Save Test Data
 
@@ -319,22 +278,26 @@ expect(error).toContain(ERROR_MESSAGES.INVALID_EMAIL);
 
 ### Environment Variables
 
-Create `.env` file:
-
-```env
-# Test Environment
+Create a `.env` file in the project root:
+ 
+```bash
+# Environment (local, staging, production)
 TEST_ENV=staging
+
+# Base URL
 BASE_URL=https://dummy-demo-njndex.web.app
-API_URL=https://dummy-demo-njndex.web.app/api
+API_URL=https://api.demo.ducxinh.com
+
+# Logging Level (DEBUG, INFO, WARN, ERROR)
 LOG_LEVEL=INFO
 
-# Test User Credentials
+# Test User Credentials (optional, defaults provided)
 TEST_USER_NAME="Test User 001"
 TEST_USER_EMAIL=user001@user.com
 TEST_USER_PASSWORD=secret
 ```
 
-**Note**: The test user credentials are loaded from environment variables. If not set, default values will be used.
+**Note**: Test user credentials are now loaded from environment variables for better security. If not specified, default values will be used.
 
 ### Use Configuration
 
@@ -345,6 +308,18 @@ console.log('Base URL:', env.baseUrl);
 console.log('Timeout:', env.timeout.default);
 console.log('Retries:', env.retries);
 ```
+
+### Playwright Configuration
+
+The framework uses `playwright.config.ts` for Playwright-specific settings. Key configurations:
+
+- **Test directory**: `src/tests`
+- **Browsers**: Chrome, Firefox, Safari
+- **Retries**: Configurable per environment
+- **Workers**: Parallel test execution
+- **Reports**: HTML, JSON, JUnit
+
+
 
 ## 📚 Available Fixtures
 
@@ -456,6 +431,41 @@ Start writing tests! 🚀
 4. **Use testUser fixture** - Auto-generated unique users
 5. **Use authenticatedPage** - Skip login in tests that need auth
 6. **Use constants** - Avoid hardcoding values
-7. **Read the docs** - Check README.refactored.md for details
+7. **Read the docs** - Check README.md for details
 
 
+## 🆘 Troubleshooting
+
+### Tests failing to run?
+```bash
+# Reinstall dependencies
+npm install
+
+# Install browsers
+npm run install:browsers
+
+# Check TypeScript
+npm run typecheck
+```
+
+### Browser not found?
+```bash
+npm run install:chromium
+```
+
+### Type errors?
+```bash
+npm run typecheck
+```
+
+## 📞 Support
+
+For help:
+1. Contact CTO XinhND
+
+
+
+## 📞 Support
+
+For help:
+1. Contact CTO XinhND
