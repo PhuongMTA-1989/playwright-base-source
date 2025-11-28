@@ -5,12 +5,25 @@ on:
     branches: [ 'develop', 'main' ]
   pull_request:
     branches: [ 'develop', 'main' ]
+  workflow_dispatch:
+    inputs:
+      run_api_tests:
+        description: 'Run API tests'
+        required: false
+        default: true
+        type: boolean
+      run_e2e_tests:
+        description: 'Run E2E tests'
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   api-tests:
     name: API Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_api_tests == 'true' || github.event_name != 'workflow_dispatch'
     
     steps:
       - name: Checkout code
@@ -24,9 +37,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
 
       - name: Run API tests
         run: npm run test:api
@@ -61,6 +71,7 @@ jobs:
     name: E2E Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_e2e_tests == 'true' || github.event_name != 'workflow_dispatch'
     
     steps:
       - name: Checkout code
