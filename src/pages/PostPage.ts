@@ -7,6 +7,7 @@ import { Locator, Page } from '@playwright/test'
 import { BasePage } from '../core/base/BasePage'
 import { ROUTES } from '../config/constants'
 import { logger } from '../utils/Logger'
+import { interceptAndLogApiResponse } from '../utils/ApiInterceptor'
 import { PostCategory, PostStatus } from '../data/post'
 
 export class PostPage extends BasePage {
@@ -126,10 +127,19 @@ export class PostPage extends BasePage {
 
   /**
    * Submit the create post form
+   * Intercepts and logs API request/response for debugging
    */
   async submitPost(): Promise<void> {
     logger.step('Submitting post form')
-    await this.elementActions.click(this.createButton)
+    await interceptAndLogApiResponse(
+      this.page,
+      () => this.elementActions.click(this.createButton),
+      'create',
+      {
+        urlPatterns: ['/posts', '/post'],
+        methods: ['POST', 'PUT', 'PATCH'],
+      },
+    )
   }
 
   /**
@@ -368,8 +378,16 @@ export class PostPage extends BasePage {
       await this.page.getByRole('option', { name: updates.status }).click()
     }
 
-    // Submit update
-    await this.page.getByRole('button', { name: 'Update' }).click()
+    // Submit update with API interception
+    await interceptAndLogApiResponse(
+      this.page,
+      () => this.page.getByRole('button', { name: 'Update' }).click(),
+      'update',
+      {
+        urlPatterns: ['/posts', '/post'],
+        methods: ['POST', 'PUT', 'PATCH'],
+      },
+    )
   }
 
   /**

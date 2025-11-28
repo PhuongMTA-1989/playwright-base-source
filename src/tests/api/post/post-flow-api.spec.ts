@@ -39,7 +39,7 @@ test.describe('Post API - Complete Flow', () => {
       content: 'Original content for lifecycle test',
       author: 'Lifecycle Tester',
       category: 'Education',
-      status: 'Draft',
+      status: 'draft',
     }
 
     const createResponse = await authenticatedApiRequest.post(API_ENDPOINTS.POSTS, {
@@ -67,7 +67,7 @@ test.describe('Post API - Complete Flow', () => {
     const updatedData = {
       ...newPost,
       title: `${newPost.title} - Updated`,
-      status: 'Published' as PostStatus,
+      status: 'published' as PostStatus,
     }
     const updateResponse = await authenticatedApiRequest.put(API_ENDPOINTS.POST_BY_ID(postId), {
       data: updatedData,

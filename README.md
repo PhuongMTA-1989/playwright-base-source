@@ -242,3 +242,15 @@ test('example', async ({ loginPage, authService, testUser }) => {
   // All dependencies are automatically initialized
 })
 ```
+
+
+
+## Features
+- Debug Request and Response
+```typescript
+await interceptAndLogApiResponse(
+  page,
+  () => this.elementActions.click(this.createButton),
+  'create',
+)
+```

@@ -7,6 +7,7 @@ import { test, expect } from '@/fixtures'
 import { PostCategory, PostStatus } from '@/data/post'
 import { logger } from '@/utils/Logger'
 import { STATUS_CODE } from '@/config/apiConfig'
+import { Post } from '@/types/post'
 
 // API endpoint paths
 const API_ENDPOINTS = {
@@ -14,23 +15,12 @@ const API_ENDPOINTS = {
   POST_BY_ID: (id: string | number) => `/api/v1/posts/${id}`,
 } as const
 
-interface Post {
-  id?: number
-  title: string
-  content: string
-  author: string
-  category: PostCategory
-  status: PostStatus
-  createdAt?: string
-  updatedAt?: string
-}
-
 const newPost: Post = {
   title: `API Test Post ${Date.now()}`,
   content: 'Content created',
   author: 'API Test Author',
   category: 'Technology',
-  status: 'Draft',
+  status: 'draft',
 }
 
 test.describe('Post API - CRUD Operations', () => {
@@ -150,7 +140,7 @@ test.describe('Post API - CRUD Operations', () => {
       content: 'Content for get test',
       author: 'API Test',
       category: 'Business',
-      status: 'Published',
+      status: 'published',
     }
 
     const createResponse = await authenticatedApiRequest.post(API_ENDPOINTS.POSTS, {
@@ -197,7 +187,7 @@ test.describe('Post API - CRUD Operations', () => {
       content: 'Original content',
       author: 'Original Author',
       category: 'Technology',
-      status: 'Draft',
+      status: 'draft',
     }
 
     const createResponse = await authenticatedApiRequest.post(API_ENDPOINTS.POSTS, {
@@ -213,7 +203,7 @@ test.describe('Post API - CRUD Operations', () => {
       content: 'Updated content via API',
       author: 'Updated Author',
       category: 'Business',
-      status: 'Published',
+      status: 'published',
     }
 
     const response = await authenticatedApiRequest.put(API_ENDPOINTS.POST_BY_ID(postId as number), {
@@ -263,7 +253,7 @@ test.describe('Post API - CRUD Operations', () => {
       content: 'Content to be deleted',
       author: 'Test Author',
       category: 'Food',
-      status: 'Draft',
+      status: 'draft',
     }
 
     const createResponse = await authenticatedApiRequest.post(API_ENDPOINTS.POSTS, {
@@ -303,14 +293,14 @@ test.describe('Post API - CRUD Operations', () => {
         content: 'First searchable post',
         author: 'Search Author 1',
         category: 'Technology',
-        status: 'Published',
+        status: 'published',
       },
       {
         title: `${uniqueKeyword} Post 2`,
         content: 'Second searchable post',
         author: 'Search Author 2',
         category: 'Business',
-        status: 'Published',
+        status: 'published',
       },
     ]
 
@@ -357,7 +347,7 @@ test.describe('Post API - CRUD Operations', () => {
       content: 'Health content',
       author: 'Health Author',
       category: 'Health' as PostCategory,
-      status: 'Published' as PostStatus,
+      status: 'published' as PostStatus,
     }
 
     logger.step('Step 1: Create post')
