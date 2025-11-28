@@ -255,3 +255,7 @@ await interceptAndLogApiResponse(
 )
 ```
 - Implement CI,CD
+
+
+## Deployment
+Version: 1.0.1
