@@ -8,7 +8,7 @@ import { env } from '@/config/environment.config'
 import { test } from '@/fixtures'
 import { logger } from '@/utils/Logger'
 
-test.describe('Authentication API Tests', () => {
+test.describe('Authentication API Tests', { tag: '@regression' }, () => {
   // test('should login successfully with valid credentials', async ({ request, apiTestHelper }) => {
   test('should login successfully with valid credentials', async ({
     request,

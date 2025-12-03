@@ -16,12 +16,12 @@ test.use({
   video: 'on',
 })
 
-test.describe('Login Tests', () => {
+test.describe('Login Tests', { tag: '@regression' }, () => {
   test.beforeEach(async () => {
     logger.info('Starting login test')
   })
 
-  test('should login successfully with valid credentials', async ({ loginPage, authService }) => {
+  test('should login successfully with valid credentials', async ({ loginPage }) => {
     // === AAA Pattern(Arrange-Act-Assert) ===
     // Arrange
     const credentials = { ...baseAccount, confirmPassword: baseAccount.password }

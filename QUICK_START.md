@@ -1,10 +1,32 @@
 # Quick Start Guide
-
 Get started with the refactored Playwright automation framework in 5 minutes!
-
 
 ## Tip
 - Cheatsheet: [https://cheatsheets.njndex.com/cheatsheets/playwright](https://cheatsheets.njndex.com/cheatsheets/playwright)
+
+## 🚀 Getting Started
+### Prerequisites
+- **Node.js** (v20 or later)
+- **npm**
+
+### Installation
+1. **Clone or navigate to the project directory:**
+```bash
+cd kz-playwright-automation-template
+```
+
+2. **Install dependencies:**
+```bash
+npm install
+```
+ 
+3. **Install Playwright browsers:**
+```bash
+npm run install:chromium
+# or install all browsers
+npm run install:browsers
+```
+Read more: [https://playwright.dev/docs/browsers](https://playwright.dev/docs/browsers)
 
 
 ## 🚀 Quick Setup
@@ -33,7 +55,7 @@ Create `.env` file in the project root:
 cp .env.example .env
 ```
 
-### 3. Run Example Tests(E2E)
+### 3. Run Example Tests(E2E) 
 
 ```bash
 # Run all tests
@@ -56,6 +78,19 @@ npx playwright test e2e/auth/login.spec.ts  --headed
 npx playwright test e2e/cart/cart.spec.ts  --headed
 npx playwright test e2e/order/orders.spec.ts  --headed
 npx playwright test e2e/post/post-flow.spec.ts  --headed
+
+
+# Annotations
+npx playwright test --grep @regression
+npx playwright test --grep @smoke
+
+# OR
+npx playwright test e2e --headed --grep @regression
+npx playwright test api --grep @regression
+
+# OR
+npx playwright test e2e --headed --grep @demo
+npx playwright test api --grep @demo
 ```
 If failed, try this command:
 ```bash
@@ -463,9 +498,3 @@ npm run typecheck
 For help:
 1. Contact CTO XinhND
 
-
-
-## 📞 Support
-
-For help:
-1. Contact CTO XinhND

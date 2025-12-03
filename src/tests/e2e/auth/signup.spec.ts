@@ -13,7 +13,7 @@ test.use({
   video: 'on',
 })
 
-test.describe('Signup Tests', () => {
+test.describe('Signup Tests', { tag: ['@regression', '@demo'] }, () => {
   test.beforeEach(async () => {
     logger.info('Starting signup test')
   })

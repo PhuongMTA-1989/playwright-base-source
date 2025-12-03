@@ -40,7 +40,7 @@ test.describe('E-commerce Order Flow', () => {
     })
   })
 
-  test.describe('Complete Order Flow', () => {
+  test.describe('Complete Order Flow', { tag: '@regression' }, () => {
     test('should complete full order flow: add 2 products, verify cart, checkout and verify order', async ({
       ecommercePage,
       testProducts,

@@ -25,7 +25,7 @@ interface Post {
   updatedAt?: string
 }
 
-test.describe('Post API - Complete Flow', () => {
+test.describe('Post API - Complete Flow', { tag: ['@regression', '@demo'] }, () => {
   test('should complete full post lifecycle', async ({
     authenticatedApiRequest,
     apiTestHelper,
@@ -114,5 +114,12 @@ test.describe('Post API - Complete Flow', () => {
     logger.info('✓ Post deletion verified')
 
     logger.step('=== Complete Post Lifecycle API Test Finished Successfully ===')
+    logger.info('All steps completed:')
+    logger.info('  1. ✅ Created post via API')
+    logger.info('  2. ✅ Retrieved post via API')
+    logger.info('  3. ✅ Updated post via API')
+    logger.info('  4. ✅ Searched for post via API')
+    logger.info('  5. ✅ Deleted post via API')
+    logger.info('  6. ✅ Verified deletion via API')
   })
 })

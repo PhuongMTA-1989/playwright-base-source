@@ -41,6 +41,11 @@ export class CheckoutPage extends BasePage {
     this.viewOrdersButton = this.page.getByRole('button', { name: 'View Orders' })
   }
 
+  async goto(): Promise<void> {
+    await this.page.goto('/checkout')
+    await this.waitForPageToLoad()
+  }
+
   /**
    * Wait for checkout page to be fully loaded
    */
@@ -118,17 +123,21 @@ export class CheckoutPage extends BasePage {
     setAsDefault?: boolean
   }): Promise<void> {
     // Check if Select Address button exists, if not, address form might already be visible
-    const selectAddressVisible = await this.selectAddressButton.isVisible({ timeout: 3000 }).catch(() => false)
-    
+    const selectAddressVisible = await this.selectAddressButton
+      .isVisible({ timeout: 3000 })
+      .catch(() => false)
+
     if (selectAddressVisible) {
       await this.clickSelectAddress()
     }
-    
+
     await this.fillDeliveryAddress(address)
-    
+
     // Check if Save Address button exists
-    const saveAddressVisible = await this.saveAddressButton.isVisible({ timeout: 3000 }).catch(() => false)
-    
+    const saveAddressVisible = await this.saveAddressButton
+      .isVisible({ timeout: 3000 })
+      .catch(() => false)
+
     if (saveAddressVisible) {
       await this.saveAddress()
     }
@@ -183,13 +192,15 @@ export class CheckoutPage extends BasePage {
    */
   async isDisplaySuccessfully(): Promise<boolean> {
     try {
-      await this.page.waitForSelector('button:has-text("Place Order"), button:has-text("Proceed to Checkout")', { 
-        timeout: 5000 
-      })
+      await this.page.waitForSelector(
+        'button:has-text("Place Order"), button:has-text("Proceed to Checkout")',
+        {
+          timeout: 5000,
+        },
+      )
       return true
     } catch (error) {
       return false
     }
   }
 }
-
