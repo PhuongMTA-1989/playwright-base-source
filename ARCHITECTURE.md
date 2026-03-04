@@ -1,40 +1,17 @@
-# Architecture Documentation
+# Architecture
 
-## 🏛️ Overview
+## Layers
 
-This Playwright automation framework
+1. `tests/`: test scenarios (E2E/API)
+2. `fixtures/`: reusable test context and dependencies
+3. `pages/`: page objects for UI flows
+4. `services/`: API/data/business helpers
+5. `core/`: shared automation primitives
+6. `config` + `types` + `utils`: support modules
 
-## 📐 Architecture Layers
+## Design Rules
 
-```
-┌─────────────────────────────────────────┐
-│           Tests Layer                    │
-│  (Test specifications and scenarios)     │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│         Fixtures Layer                   │
-│  (Test setup, data, and dependencies)   │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│         Services Layer                   │
-│    (Business logic and workflows)       │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│       Page Objects Layer                 │
-│   (UI element abstraction and actions)  │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│         Core Layer                       │
-│  (Base classes and reusable actions)    │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│    Configuration & Types Layer           │
-│   (Settings, constants, and types)      │
-└─────────────────────────────────────────┘
-```
-
+- Keep selectors and page actions inside page objects.
+- Keep cross-flow logic in services.
+- Keep tests focused on assertions and scenario intent.
+- Keep fixtures small and composable.

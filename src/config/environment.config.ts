@@ -1,16 +1,10 @@
-/**
- * Environment Configuration
- * Centralized configuration management for different environments
- */
-
 import { config } from 'dotenv'
 
-// Load environment variables from .env file
 config()
 
 export interface EnvironmentConfig {
   baseUrl: string
-  apiUrl?: string
+  apiUrl: string
   timeout: {
     default: number
     navigation: number
@@ -18,20 +12,14 @@ export interface EnvironmentConfig {
   }
   retries: number
   workers: number
-  testUser: {
-    name: string
-    email: string
-    password: string
-  }
 }
 
 export class Environment {
   private static instance: Environment
-  private config: EnvironmentConfig
+  private readonly config: EnvironmentConfig
 
   private constructor() {
-    const env = process.env.TEST_ENV || 'staging'
-    this.config = this.loadConfig(env)
+    this.config = this.loadConfig()
   }
 
   static getInstance(): Environment {
@@ -41,59 +29,18 @@ export class Environment {
     return Environment.instance
   }
 
-  private loadConfig(env: string): EnvironmentConfig {
-    const configs: Record<string, EnvironmentConfig> = {
-      local: {
-        baseUrl: process.env.BASE_URL || 'http://localhost:3000',
-        apiUrl: process.env.API_URL || 'http://localhost:8000/api',
-        timeout: {
-          default: 30000,
-          navigation: 30000,
-          assertion: 5000,
-        },
-        retries: 0,
-        workers: 4,
-        testUser: {
-          name: process.env.TEST_USER_NAME || 'Test User 001',
-          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
-          password: process.env.TEST_USER_PASSWORD || 'secret',
-        },
+  private loadConfig(): EnvironmentConfig {
+    return {
+      baseUrl: process.env.BASE_URL || 'https://example.com',
+      apiUrl: process.env.API_URL || 'https://api.example.com',
+      timeout: {
+        default: Number(process.env.DEFAULT_TIMEOUT || 30_000),
+        navigation: Number(process.env.NAVIGATION_TIMEOUT || 30_000),
+        assertion: Number(process.env.ASSERTION_TIMEOUT || 5_000),
       },
-      staging: {
-        baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
-        apiUrl: process.env.API_URL || 'https://api.demo.ducxinh.com',
-        timeout: {
-          default: 40000,
-          navigation: 40000,
-          assertion: 10000,
-        },
-        retries: 1,
-        workers: 2,
-        testUser: {
-          name: process.env.TEST_USER_NAME || 'Test User 001',
-          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
-          password: process.env.TEST_USER_PASSWORD || 'secret',
-        },
-      },
-      production: {
-        baseUrl: process.env.BASE_URL || 'https://dummy-demo-njndex.web.app',
-        apiUrl: process.env.API_URL || 'https://api.demo.ducxinh.com',
-        timeout: {
-          default: 60000,
-          navigation: 60000,
-          assertion: 15000,
-        },
-        retries: 2,
-        workers: 1,
-        testUser: {
-          name: process.env.TEST_USER_NAME || 'Test User 001',
-          email: process.env.TEST_USER_EMAIL || 'user001@user.com',
-          password: process.env.TEST_USER_PASSWORD || 'secret',
-        },
-      },
+      retries: Number(process.env.RETRIES || 0),
+      workers: Number(process.env.WORKERS || 1),
     }
-
-    return configs[env] || configs.staging
   }
 
   getConfig(): EnvironmentConfig {
@@ -105,7 +52,7 @@ export class Environment {
   }
 
   get apiUrl(): string {
-    return this.config.apiUrl || this.config.baseUrl
+    return this.config.apiUrl
   }
 
   get timeout() {
@@ -118,10 +65,6 @@ export class Environment {
 
   get workers(): number {
     return this.config.workers
-  }
-
-  get testUser() {
-    return this.config.testUser
   }
 }
 

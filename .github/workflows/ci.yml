@@ -2,77 +2,17 @@ name: CI Tests
 
 on:
   push:
-    branches: [ 'develop', 'main' ]
+    branches: ['develop', 'main']
   pull_request:
-    branches: [ 'develop', 'main' ]
+    branches: ['develop', 'main']
   workflow_dispatch:
-    inputs:
-      run_api_tests:
-        description: 'Run API tests'
-        required: false
-        default: true
-        type: boolean
-      run_e2e_tests:
-        description: 'Run E2E tests'
-        required: false
-        default: true
-        type: boolean
 
 jobs:
-  api-tests:
-    name: API Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_api_tests == 'true' || github.event_name != 'workflow_dispatch'
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run API tests
-        run: npm run test:api
-        env:
-          CI: true
-          TEST_ENV: staging
-          BASE_URL: ${{ secrets.BASE_URL || 'https://dummy-demo-njndex.web.app' }}
-          API_URL: ${{ secrets.API_URL || 'https://api.demo.ducxinh.com' }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL || 'user001@user.com' }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD || 'secret' }}
-          TEST_USER_NAME: ${{ secrets.TEST_USER_NAME || 'Test User 001' }}
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-test-results
-          path: |
-            test-results/
-            .auth/
-          retention-days: 30
-
-      - name: Upload HTML report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: api-test-report
-          path: test-results/html-report/
-          retention-days: 30
-
-  e2e-tests:
-    name: E2E Tests
+  tests:
+    name: Playwright Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_e2e_tests == 'true' || github.event_name != 'workflow_dispatch'
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -90,52 +30,26 @@ jobs:
         uses: actions/cache@v4
         id: playwright-cache
         with:
-          path: |
-            ~/.cache/ms-playwright
+          path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
             ${{ runner.os }}-playwright-
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npm run install:chromium
 
-      - name: Run E2E tests
-        run: npx playwright test src/tests/e2e
+      - name: Run tests
+        run: npm test
         env:
           CI: true
-          TEST_ENV: staging
-          BASE_URL: ${{ secrets.BASE_URL || 'https://dummy-demo-njndex.web.app' }}
-          API_URL: ${{ secrets.API_URL || 'https://api.demo.ducxinh.com' }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL || 'user001@user.com' }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD || 'secret' }}
-          TEST_USER_NAME: ${{ secrets.TEST_USER_NAME || 'Test User 001' }}
+          BASE_URL: ${{ secrets.BASE_URL || 'https://example.com' }}
+          API_URL: ${{ secrets.API_URL || 'https://api.example.com' }}
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-test-results
-          path: |
-            test-results/
-            .auth/
-            screenshots/
+          name: test-results
+          path: test-results/
           retention-days: 30
-
-      - name: Upload HTML report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-test-report
-          path: test-results/html-report/
-          retention-days: 30
-
-      - name: Upload videos
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-test-videos
-          path: test-results/videos/
-          retention-days: 7
-          if-no-files-found: ignore
-

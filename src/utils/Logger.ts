@@ -1,8 +1,3 @@
-/**
- * Logger Utility
- * Provides consistent logging across the framework
- */
-
 export enum LogLevel {
   DEBUG = 'DEBUG',
   INFO = 'INFO',
@@ -12,7 +7,7 @@ export enum LogLevel {
 
 export class Logger {
   private static instance: Logger
-  private logLevel: LogLevel
+  private readonly logLevel: LogLevel
 
   private constructor() {
     this.logLevel = this.getLogLevelFromEnv()
@@ -35,54 +30,39 @@ export class Logger {
     return levels.indexOf(level) >= levels.indexOf(this.logLevel)
   }
 
-  private formatMessage(level: LogLevel, message: string, data?: any): string {
+  private format(level: LogLevel, message: string, data?: unknown): string {
     const timestamp = new Date().toISOString()
-    let formattedMessage = `[${timestamp}] [${level}] ${message}`
-
-    if (data) {
-      formattedMessage += `\n${JSON.stringify(data, null, 2)}`
+    if (data === undefined) {
+      return `[${timestamp}] [${level}] ${message}`
     }
 
-    return formattedMessage
+    return `[${timestamp}] [${level}] ${message}\n${JSON.stringify(data, null, 2)}`
   }
 
-  debug(message: string, data?: any): void {
+  debug(message: string, data?: unknown): void {
     if (this.shouldLog(LogLevel.DEBUG)) {
-      console.log(this.formatMessage(LogLevel.DEBUG, message, data))
+      console.log(this.format(LogLevel.DEBUG, message, data))
     }
   }
 
-  info(message: string, data?: any): void {
+  info(message: string, data?: unknown): void {
     if (this.shouldLog(LogLevel.INFO)) {
-      console.log(this.formatMessage(LogLevel.INFO, message, data))
+      console.log(this.format(LogLevel.INFO, message, data))
     }
   }
 
-  warn(message: string, data?: any): void {
+  warn(message: string, data?: unknown): void {
     if (this.shouldLog(LogLevel.WARN)) {
-      console.warn(this.formatMessage(LogLevel.WARN, message, data))
+      console.warn(this.format(LogLevel.WARN, message, data))
     }
   }
 
-  error(message: string, error?: any): void {
+  error(message: string, error?: unknown): void {
+    const payload = error instanceof Error ? { message: error.message, stack: error.stack } : error
+
     if (this.shouldLog(LogLevel.ERROR)) {
-      const errorData =
-        error instanceof Error ? { message: error.message, stack: error.stack } : error
-      console.error(this.formatMessage(LogLevel.ERROR, message, errorData))
+      console.error(this.format(LogLevel.ERROR, message, payload))
     }
-  }
-
-  step(stepName: string): void {
-    this.info(`📍 Step: ${stepName}`)
-  }
-
-  testStart(testName: string): void {
-    this.info(`🚀 Test Started: ${testName}`)
-  }
-
-  testEnd(testName: string, status: 'passed' | 'failed' | 'skipped'): void {
-    const emoji = status === 'passed' ? '✅' : status === 'failed' ? '❌' : '⏭️'
-    this.info(`${emoji} Test ${status}: ${testName}`)
   }
 }
 
